@@ -1,0 +1,223 @@
+---
+slug: trees
+title: Trees
+summary: Understand hierarchical data through parent-child relationships and see why trees are a natural fit for structured systems.
+difficulty: Beginner
+category: DSA Fundamentals
+whyItMatters: Trees appear whenever information branches, such as file systems, menus, comment threads, scene graphs, and decision structures.
+learningGoals:
+  - Understand hierarchy through roots, children, and levels.
+  - Recognize where tree structures appear in product interfaces and systems.
+  - Learn why traversal order matters once data becomes nested.
+beginnerFocus: "Start by seeing trees as structured nesting: one parent can contain smaller children."
+intermediateFocus: "Then think about traversal strategy, tree depth, and how hierarchy changes the kinds of questions a system can answer."
+visual:
+  - Start at a root node that represents the top-level container.
+  - Each branch splits into smaller related pieces, like folders inside folders.
+  - Traversing the tree means deciding whether to go level by level or deep down one branch first.
+useCase: Website navigation, file explorers, organization charts, and AI decision flows often map neatly onto trees.
+realWorldExamples:
+  - A file explorer models folders containing more folders and files.
+  - A documentation sidebar often uses a tree of sections and subsections.
+  - Comment threads can be represented as replies nested under parent comments.
+  - AI decision structures often branch from a broad question into narrower ones.
+realWorldCases:
+  - title: File systems
+    description: Folders contain subfolders and files, forming a natural parent-child structure.
+    whyItFits: Each level contains smaller levels, which is exactly the kind of hierarchy trees represent well.
+  - title: Documentation navigation
+    description: A docs sidebar often groups pages into sections, subsections, and individual entries.
+    whyItFits: The user experience depends on nested structure rather than free-form many-to-many relationships.
+  - title: Comment threads
+    description: Replies are attached under parent comments, creating visible branching conversation.
+    whyItFits: The nesting relationship is more important than simple list order.
+  - title: Scene hierarchies
+    description: In games or graphics tools, child objects often inherit placement or movement from parent objects.
+    whyItFits: The hierarchy affects behavior as well as organization.
+whenToUse:
+  - Use trees when your data naturally branches from a root into children.
+  - Use them for menus, files, categories, comments, and decision structures.
+  - Use them when hierarchy matters more than arbitrary many-to-many connections.
+pitfalls:
+  - Beginners sometimes force graph-like data into a tree even when items have many relationships.
+  - Traversal order can be confusing if you have not decided what question the tree should answer.
+  - Deep nesting can become hard to manage if the hierarchy is poorly designed.
+performanceNotes:
+  - Trees are especially useful when the structure of the data is more important than simple linear order.
+  - Traversal cost depends on how much of the tree you need to visit and in what order.
+  - Deep trees can become harder to reason about if the hierarchy is allowed to grow without clear structure.
+codeExamples:
+  - title: "Beginner example: course section tree"
+    level: Beginner
+    scenario: Represent a small learning platform hierarchy with a root and two child sections.
+    code: |-
+      type TreeNode = {
+        value: string;
+        children: TreeNode[];
+      };
+
+      const courseTree: TreeNode = {
+        value: "AlgoLens",
+        children: [
+          { value: "DSA Fundamentals", children: [] },
+          { value: "AI and Game Dev", children: [] }
+        ]
+      };
+
+      console.log(courseTree);
+    explanation:
+      - The root is the top-level container for the whole structure.
+      - Each child is a branch that belongs under that parent.
+      - This example keeps the shape small so the parent-child idea stays clear.
+  - title: "Real code example: nested navigation rendering"
+    level: Intermediate
+    scenario: Render a documentation sidebar recursively from a tree-shaped data structure.
+    code: |-
+      type NavNode = {
+        label: string;
+        children?: NavNode[];
+      };
+
+      const docsTree: NavNode = {
+        label: "Docs",
+        children: [
+          {
+            label: "Algorithms",
+            children: [{ label: "Arrays" }, { label: "Trees" }]
+          },
+          {
+            label: "AI",
+            children: [{ label: "Decision Trees" }]
+          }
+        ]
+      };
+
+      function printTree(node: NavNode, depth = 0) {
+        console.log(`${" ".repeat(depth * 2)}- ${node.label}`);
+        for (const child of node.children ?? []) {
+          printTree(child, depth + 1);
+        }
+      }
+
+      printTree(docsTree);
+    explanation:
+      - The recursive function prints one node, then handles its children the same way.
+      - This is a realistic pattern because many UIs render nested menus or sidebars recursively.
+      - The tree structure keeps the hierarchy explicit and easier to maintain.
+code: |-
+  type TreeNode = {
+    value: string;
+    children: TreeNode[];
+  };
+
+  const courseTree: TreeNode = {
+    value: "AlgoLens",
+    children: [
+      { value: "DSA Fundamentals", children: [] },
+      { value: "AI and Game Dev", children: [] }
+    ]
+  };
+
+  console.log(courseTree);
+practice: Model the sections of a lesson page as a tree and explain what the root and children would be.
+takeaway: Trees work well whenever your data naturally branches from a root into smaller parts.
+order: 7
+---
+
+Trees represent hierarchy. Instead of a flat list, you get a root and branches that split into smaller branches.
+
+This matches how humans already think about “contains” relationships:
+
+- folders contain files
+- menus contain pages
+- categories contain subcategories
+- scenes contain objects (game engines)
+
+## The Mental Model
+
+Trees are about **parent -> child** relationships:
+
+- One node is the root (top).
+- Each node may have children.
+- Each child has exactly one parent (in a tree).
+
+<ComplexityTable
+  rows={[
+    { operation: "Visit each node once", time: "O(n)", space: "O(h)", note: "DFS recursion uses stack depth h (height)." },
+    { operation: "Breadth-first traversal", time: "O(n)", space: "O(w)", note: "Queue holds a level; w is max width." }
+  ]}
+/>
+
+## Traversal: The “Algorithm” You Always Need With Trees
+
+Trees are almost always paired with traversal:
+
+- **DFS (depth-first):** go deep down a branch, then backtrack
+- **BFS (breadth-first):** explore level by level
+
+You choose traversal based on what you need:
+
+- BFS: “closest” item in levels, shortest path in tree edges
+- DFS: “search deeply,” build paths, recursive rendering
+
+## Where Trees Show Up In Real Software
+
+### 1) UI: Nested Menus, Sidebars, Components
+
+If your UI has nested navigation, it’s a tree:
+
+- root = sidebar
+- children = sections
+- grandchildren = links
+
+Rendering often uses recursive components or a DFS traversal.
+
+### 2) File Systems And Project Structure
+
+Directories and files form a tree:
+
+- root folder
+- nested subfolders
+- files as leaves
+
+### 3) Compilers And Parsers (Syntax Trees)
+
+Code is turned into an abstract syntax tree (AST):
+
+- expressions are nodes
+- operators connect subexpressions
+
+That’s how tools understand “what the code means,” not just the characters.
+
+### 4) Game Development (Scene Graphs)
+
+Many engines use scene graphs:
+
+- parent transform affects children
+- moving a parent moves all children
+
+That’s a tree of objects in a world.
+
+<Callout variant="note" title="Trees vs graphs">
+  Trees are a special kind of graph with extra rules (one parent per node, no cycles). Real systems sometimes “start as trees” but become graphs when cross-links appear (like shortcuts, references, or shared resources).
+</Callout>
+
+## A Practical Way To Study Trees
+
+Whenever you see nested data, ask:
+
+- What is the root?
+- What does “child” mean here?
+- Do I need DFS or BFS?
+- What is the “work” at each node (render, sum, validate, search)?
+
+## Key Takeaway
+
+Trees are the default structure for hierarchy. Once traversal clicks (DFS vs BFS), you’ll recognize tree patterns across UI, filesystems, parsers, AI, and game engines.
+
+- what is the root
+- what counts as a child
+- how deep can the structure go
+- what order should traversal use
+
+Those questions make tree problems much easier to decode.

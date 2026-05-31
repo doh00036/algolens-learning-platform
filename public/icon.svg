@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title>AlgoLens</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10212c"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <circle cx="58" cy="58" r="24" fill="none" stroke="#f59e0b" stroke-width="10"/>
+  <path d="M76 76 L98 98" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="58" cy="58" r="8" fill="#eef4f3"/>
+</svg>

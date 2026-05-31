@@ -1,0 +1,105 @@
+---
+slug: a-star-pathfinding
+title: "A* Pathfinding"
+summary: "Learn how A* combines cost-so-far and a heuristic to find fast, optimal paths in games."
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: "A* is one of the most important game algorithms because it powers fast, believable navigation."
+learningGoals:
+  - Understand the difference between BFS, Dijkstra, and A*.
+  - Learn why heuristics speed up search.
+  - Recognize when a heuristic is admissible.
+beginnerFocus: "Focus on the idea that A* chooses nodes that look promising, not just nearby."
+intermediateFocus: "Then study f = g + h, where g is cost so far and h is estimated remaining cost."
+visual:
+  - Start at the player position and estimate how far the goal is.
+  - Expand the most promising nodes first.
+  - Avoid obstacles while keeping the path close to the goal.
+useCase: "NPC navigation, tactical movement, and map routing all benefit from A*."
+realWorldExamples:
+  - An enemy in a strategy game can navigate around walls toward the player.
+  - A puzzle game can suggest a move path to the goal tile.
+  - A navmesh-based game can use A* on graph nodes instead of grid cells.
+whenToUse:
+  - Use A* when you want shortest paths and have a useful heuristic.
+  - Use it on grids, navmeshes, or waypoint graphs.
+  - Use it when plain BFS is too blind and Dijkstra is too broad.
+pitfalls:
+  - A heuristic that overestimates can break optimality.
+  - Forgetting a closed set can repeat work.
+  - Using A* on weighted movement without proper costs gives misleading results.
+performanceNotes:
+  - A* is often much faster than Dijkstra in practice on maps with a good heuristic.
+  - The priority queue is the key data structure.
+realWorldCases:
+  - title: Enemy navigation
+    description: A monster walks around obstacles to chase the player in a dungeon.
+    whyItFits: A* searches efficiently while staying goal-directed.
+  - title: Quest routing
+    description: A game highlights the route to a quest marker.
+    whyItFits: The algorithm must balance path cost with closer-to-the-target guidance.
+  - title: Navmesh movement
+    description: A 3D character uses triangle centers or waypoints as nodes.
+    whyItFits: A* works on graphs, not only tile grids.
+codeExamples:
+  - title: "A* core idea"
+    level: Intermediate
+    scenario: The algorithm chooses the next node using current cost plus estimated cost to the goal.
+    code: |-
+      function score(node: { g: number; h: number }) {
+        return node.g + node.h;
+      }
+
+      const openSet = [
+        { id: "A", g: 4, h: 6 },
+        { id: "B", g: 2, h: 8 },
+        { id: "C", g: 5, h: 3 }
+      ];
+
+      openSet.sort((a, b) => score(a) - score(b));
+      console.log(openSet[0]);
+    explanation:
+      - g is the cost from the start to the node.
+      - h is the estimated cost from the node to the goal.
+      - The smallest g + h is explored first.
+code: |-
+  function score(node: { g: number; h: number }) {
+    return node.g + node.h;
+  }
+
+  const openSet = [
+    { id: "A", g: 4, h: 6 },
+    { id: "B", g: 2, h: 8 },
+    { id: "C", g: 5, h: 3 }
+  ];
+
+  openSet.sort((a, b) => score(a) - score(b));
+  console.log(openSet[0]);
+practice: Explain why Manhattan distance is a good heuristic for 4-direction grid movement.
+takeaway: A* is Dijkstra with a directional hint that helps it search smarter.
+order: 14
+---
+
+A* is the pathfinding algorithm that feels the most game-like because it is both smart and practical. It searches for the shortest path, but it uses a heuristic to stay pointed toward the goal.
+
+## Mental Model
+
+For each candidate node:
+
+- `g` = cost so far
+- `h` = estimated remaining cost
+- `f = g + h`
+
+The algorithm expands the node with the lowest `f` first.
+
+<Callout variant="note" title="Heuristic rule of thumb">
+  A safe heuristic should not overestimate the remaining cost if you want optimal paths. That property is why A* can stay both fast and correct.
+</Callout>
+
+## Why It Matters
+
+In games, A* makes navigation feel intelligent without searching the entire map blindly. It is one of the clearest examples of a real algorithm that directly improves the player experience.
+
+## Key Takeaway
+
+A* is pathfinding with a built-in sense of direction. If BFS is "search by layers," A* is "search by layers while leaning toward the goal."

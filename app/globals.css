@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-[#f7fbfa] text-ink antialiased;
+  font-family:
+    "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+
+a {
+  @apply transition-colors duration-200;
+}
+
+::selection {
+  @apply bg-amber/30 text-ink;
+}
+
+.page-shell {
+  @apply relative overflow-x-hidden;
+}
+
+.section-shell {
+  @apply mx-auto w-full max-w-7xl px-6 md:px-10;
+}
+
+.eyebrow {
+  @apply inline-flex rounded-full border border-teal/20 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-teal;
+}
+
+.section-title {
+  @apply text-3xl font-semibold tracking-tight text-ink md:text-5xl;
+}
+
+.section-copy {
+  @apply max-w-2xl text-base leading-7 text-slate md:text-lg;
+}
+
+.card-sheen {
+  background:
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 35%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.88));
+}
+
+.hero-orb {
+  background:
+    radial-gradient(circle, rgba(245, 158, 11, 0.9) 0%, rgba(245, 158, 11, 0.05) 58%, transparent 72%),
+    radial-gradient(circle at center, rgba(15, 118, 110, 0.2) 0%, rgba(15, 118, 110, 0.02) 60%, transparent 78%);
+}
+
+.font-heading {
+  font-family:
+    "Aptos Display",
+    "Segoe UI Semibold",
+    "Trebuchet MS",
+    sans-serif;
+}
+
+.lesson-diagram {
+  background:
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 30%),
+    linear-gradient(180deg, rgba(238, 244, 243, 0.95), rgba(255, 255, 255, 1));
+}

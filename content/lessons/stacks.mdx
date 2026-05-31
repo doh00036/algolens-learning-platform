@@ -1,0 +1,251 @@
+---
+slug: stacks
+title: Stacks
+summary: Learn the last-in, first-out structure behind undo systems, browser history slices, and nested parsing.
+difficulty: Beginner
+category: DSA Fundamentals
+whyItMatters: Stacks help software remember the most recent thing first, which is perfect for undo, function calls, and backtracking.
+learningGoals:
+  - Understand last-in, first-out behavior clearly.
+  - Recognize stack-shaped problems in real software.
+  - Compare stack behavior with queue behavior so the difference sticks.
+beginnerFocus: "Start with the mental picture of a pile where the newest thing sits on top and leaves first."
+intermediateFocus: "Then study how stacks support parsing, navigation history slices, and explicit backtracking in algorithms."
+visual:
+  - Think of stacking plates where the last plate you place is the first one you grab.
+  - Each push grows the stack upward.
+  - Each pop removes the most recent layer, which makes reversal and backtracking natural.
+useCase: Text editors use stack-like behavior for undo history, and compilers use stacks while checking brackets and expressions.
+realWorldExamples:
+  - A text editor undo system often stores the most recent action at the top of a stack.
+  - A browser can use stack-like behavior for back navigation through recently visited pages.
+  - Syntax checking in code editors uses stacks to match parentheses, brackets, and tags.
+  - Puzzle solvers and maze explorers often use stacks when they need to backtrack.
+whenToUse:
+  - Use a stack when the most recent item should be processed first.
+  - Use a stack for undo features, nested structure parsing, or explicit backtracking.
+  - Use a stack when reverse order is part of the problem itself.
+pitfalls:
+  - A stack is the wrong tool when fairness matters more than recency.
+  - Beginners sometimes mix stack behavior with queue behavior and lose the mental model.
+  - If you need random access to older items, a plain stack may be too limited.
+performanceNotes:
+  - Push and pop are usually the most natural and efficient stack operations.
+  - Stacks stay simple because they intentionally limit which end you can touch.
+  - That constraint is a strength because it makes the structure predictable.
+realWorldCases:
+  - title: Undo history
+    description: Each new editing action gets pushed onto the stack so the last change can be reversed first.
+    whyItFits: Undo is naturally about recent history, which matches last-in, first-out behavior.
+  - title: Bracket matching
+    description: A parser can push opening symbols and pop them when matching closing symbols appear.
+    whyItFits: The most recent unmatched opener must be checked first, which is exactly stack behavior.
+  - title: Backtracking search
+    description: A search process can keep track of choices and return to the most recent unfinished branch.
+    whyItFits: Stacks make it easy to go deep and then unwind in reverse order.
+codeExamples:
+  - title: "Beginner example: undo actions"
+    level: Beginner
+    scenario: A simple editor tracks user actions so the latest one can be undone first.
+    code: |-
+      const undoStack: string[] = [];
+
+      undoStack.push("typed title");
+      undoStack.push("added subtitle");
+      undoStack.push("changed theme");
+
+      const undoneAction = undoStack.pop();
+      console.log(undoneAction, undoStack);
+    explanation:
+      - Each new action is pushed on top of the stack.
+      - Undo removes the most recent action first, which matches user expectation.
+      - The old actions remain underneath and can still be undone later.
+  - title: "Real code example: bracket validation"
+    level: Intermediate
+    scenario: A code editor needs to check whether brackets are balanced in a typed expression.
+    code: |-
+      function hasBalancedBrackets(input: string) {
+        const stack: string[] = [];
+        const pairs: Record<string, string> = {
+          ")": "(",
+          "]": "[",
+          "}": "{"
+        };
+
+        for (const char of input) {
+          if (char === "(" || char === "[" || char === "{") {
+            stack.push(char);
+            continue;
+          }
+
+          if (char in pairs) {
+            const latest = stack.pop();
+            if (latest !== pairs[char]) return false;
+          }
+        }
+
+        return stack.length === 0;
+      }
+
+      console.log(hasBalancedBrackets("{[()]}"));
+    explanation:
+      - Opening brackets are pushed because they may need to be matched later.
+      - When a closing bracket appears, the code checks the most recent unmatched opener first.
+      - This is a classic example of why stack order is useful for nested structures.
+code: |-
+  const undoStack: string[] = [];
+  undoStack.push("typed title");
+  undoStack.push("added subtitle");
+
+  const lastAction = undoStack.pop();
+  console.log(lastAction);
+practice: Model a browser-tab undo feature with a stack and explain why a queue would feel wrong.
+takeaway: Stacks are powerful because they make the most recent action the easiest thing to reach.
+order: 2
+---
+
+A stack only exposes one end. You add new items to the top and remove items from the top. That small rule creates a very useful behavior: the newest thing always comes out first.
+
+This matches many real product features. Undo systems usually care about the latest action before older ones. Function calls behave like a stack too, because the most recent call needs to finish before control returns to the previous one.
+
+Whenever a problem feels like “go forward, then back out in reverse order,” a stack is often a strong fit.
+
+## The Mental Model
+
+Picture a stack of plates:
+
+- You **push** a new plate on top.
+- You **pop** the top plate off.
+- The **last** plate you added is the **first** you remove.
+
+This last-in, first-out behavior (LIFO) is not just an interview trick. It’s a *real product design shape* for “most-recent-first” workflows.
+
+<ComplexityTable
+  rows={[
+    { operation: "Push", time: "O(1)", space: "O(1)", note: "Add to the top." },
+    { operation: "Pop", time: "O(1)", space: "O(1)", note: "Remove from the top." },
+    { operation: "Peek (top)", time: "O(1)", space: "O(1)", note: "Inspect the top without removing." },
+    {
+      operation: "Search for an item",
+      time: "O(n)",
+      space: "O(1)",
+      note: "Stacks aren’t for random access."
+    }
+  ]}
+/>
+
+## Real-World Systems That Are Stack-Shaped
+
+### 1) Undo/Redo (Two Stacks)
+
+Most real undo/redo systems are “two stacks”:
+
+- `undo` stack: what you can undo next
+- `redo` stack: what you can redo next
+
+Important rule: **If you undo and then make a new edit, redo history is cleared.** That’s how timelines behave in real editors.
+
+<CodeTabs
+  title="Undo/redo with two stacks"
+  tabs={[
+    {
+      label: "TypeScript",
+      language: "TypeScript",
+      description: "The exact logic behind many editor histories.",
+      code: String.raw`type Action = { label: string };
+
+const undo: Action[] = [];
+const redo: Action[] = [];
+
+function doAction(action: Action) {
+  undo.push(action);
+  redo.length = 0; // new branch of history => redo is invalid
+}
+
+function undoOnce() {
+  const last = undo.pop();
+  if (!last) return null;
+  redo.push(last);
+  return last;
+}
+
+function redoOnce() {
+  const last = redo.pop();
+  if (!last) return null;
+  undo.push(last);
+  return last;
+}
+
+doAction({ label: "type 'hello'" });
+doAction({ label: "bold selection" });
+console.log(undoOnce()); // bold selection
+console.log(redoOnce()); // bold selection`
+    },
+    {
+      label: "Python",
+      language: "Python",
+      description: "Same model, different syntax.",
+      code: String.raw`undo = []
+redo = []
+
+def do_action(label):
+    undo.append(label)
+    redo.clear()
+
+def undo_once():
+    if not undo:
+        return None
+    last = undo.pop()
+    redo.append(last)
+    return last
+
+do_action("type 'hello'")
+do_action("bold selection")
+print(undo_once())  # bold selection`
+    }
+  ]}
+/>
+
+### 2) The Call Stack (Why Recursion Works)
+
+When you call a function, the runtime saves a frame (return address, locals, etc.). That’s a stack. When the function returns, it pops that frame.
+
+This is why recursion naturally “unwinds” in reverse order:
+
+- last recursive call returns first
+- then the previous call resumes
+
+<Callout variant="warning" title="Deep recursion risk">
+  If recursion depth can become huge (for example, user-controlled input, worst-case trees, or untrusted data), you can overflow the call stack. In those cases, using an explicit stack (iterative DFS) is the safer production choice.
+</Callout>
+
+### 3) Parsing And Matching (Brackets, Tags, Nested Structures)
+
+If you see nesting like:
+
+- parentheses: `((a + b) * c)`
+- HTML tags: `<div><span>...</span></div>`
+- JSON arrays/objects
+
+...a stack is usually the tool that keeps track of “the most recent opener that hasn’t been closed yet.”
+
+### 4) Backtracking (Maze Solving, DFS, Puzzle Search)
+
+When you explore choices, a stack naturally represents “the path I took to get here.” If you hit a dead end, you pop and try another branch.
+
+This is why DFS can be implemented with a stack even if you don’t use recursion.
+
+## How To Recognize Stack Problems
+
+Stacks hide behind phrases like:
+
+- “undo the last thing”
+- “return to previous state”
+- “the most recent opener should be closed first”
+- “backtrack from the current choice”
+
+If **recency** is the priority, stacks are a strong candidate.
+
+## Key Takeaway
+
+Stacks are powerful because they constrain you to a single “top” operation. That constraint matches a surprising number of real systems: history, nesting, recursion, and backtracking.

@@ -1,0 +1,208 @@
+---
+slug: dynamic-programming-intro
+title: Dynamic Programming Intro
+summary: Understand how saving subproblem results can turn repeated work into a much smarter solution.
+difficulty: Intermediate
+category: Interview Prep
+whyItMatters: Dynamic programming appears in planning, optimization, pricing, routing, and interview problems where repeated subproblems hide inside a bigger goal.
+learningGoals:
+  - Understand dynamic programming as reuse of repeated subproblem results.
+  - Learn to spot overlapping subproblems before writing code.
+  - See how the idea applies to planning and optimization, not just interviews.
+beginnerFocus: "Start by recognizing repeated work in simple problems before worrying about formal DP patterns."
+intermediateFocus: "Then move into memoization, tabulation, and realistic optimization-style examples where reused answers save real effort."
+visual:
+  - Break a big problem into smaller pieces that repeat.
+  - Store each small answer once when you compute it.
+  - Reuse those stored answers to build the final result much faster.
+useCase: Budget planning, shortest-cost decisions, and resource optimization problems often benefit from dynamic programming ideas.
+realWorldExamples:
+  - Route planners can reuse partial path costs instead of recalculating them repeatedly.
+  - Budgeting tools can compare choices by storing best outcomes for smaller budget slices.
+  - Game systems can compute the best way to climb scores or levels using earlier results.
+  - Scheduling problems often reuse answers to smaller time or resource decisions.
+realWorldCases:
+  - title: Budget allocation
+    description: A planner can compare the best value achievable at smaller budget levels and reuse those answers.
+    whyItFits: Each larger decision builds on smaller repeated budget choices.
+  - title: Route planning
+    description: A system can reuse the best known partial cost to a point instead of recalculating every path from scratch.
+    whyItFits: Repeated subpath questions often appear inside larger route problems.
+  - title: Reward progression
+    description: A game can compute the number of ways to reach later levels using earlier results.
+    whyItFits: Later answers depend on repeated smaller state calculations.
+  - title: Scheduling choices
+    description: The best schedule for a long period may depend on optimal choices for shorter periods.
+    whyItFits: Overlapping smaller planning problems are a classic DP signal.
+whenToUse:
+  - Use dynamic programming when subproblems repeat and earlier answers can be reused.
+  - Use it for optimization, counting ways, shortest-cost choices, and staged planning.
+  - Use it when brute force repeats too much work to scale well.
+pitfalls:
+  - Many learners label a problem as dynamic programming without identifying repeated subproblems.
+  - Memoization and tabulation can be confused if the core idea is not understood first.
+  - Dynamic programming can feel mechanical if you focus on formulas before understanding the recurrence.
+performanceNotes:
+  - Dynamic programming helps most when repeated subproblems would otherwise explode the amount of work.
+  - Good state design matters because the stored answer must be reusable and meaningful.
+  - The concept is often more important than the exact syntax used to implement it.
+codeExamples:
+  - title: "Beginner example: counting ways to climb"
+    level: Beginner
+    scenario: Count how many ways a learner can reach a step goal by taking one or two steps at a time.
+    code: |-
+      function climbWays(steps: number): number {
+        const ways = [1, 1];
+
+        for (let step = 2; step <= steps; step += 1) {
+          ways[step] = ways[step - 1] + ways[step - 2];
+        }
+
+        return ways[steps];
+      }
+
+      console.log(climbWays(5));
+    explanation:
+      - Each answer depends on earlier answers that were already computed.
+      - The array stores those earlier results so they can be reused immediately.
+      - This is a clean introduction to the idea of building from smaller answers.
+  - title: "Real code example: minimum study cost"
+    level: Intermediate
+    scenario: A learner can buy 1-day or 3-day study passes, and the system wants the cheapest way to cover a plan.
+    code: |-
+      function minimumStudyCost(days: number[]) {
+        const costs = [0, ...Array(days.length).fill(0)];
+
+        for (let index = 1; index <= days.length; index += 1) {
+          const oneDay = costs[index - 1] + 4;
+          const threeDay = (costs[Math.max(0, index - 3)] ?? 0) + 9;
+          costs[index] = Math.min(oneDay, threeDay);
+        }
+
+        return costs[days.length];
+      }
+
+      console.log(minimumStudyCost([1, 2, 3, 4, 5]));
+    explanation:
+      - The algorithm stores the cheapest cost up to each point instead of re-solving the full problem each time.
+      - Each new answer compares a small set of choices built on earlier stored answers.
+      - This is closer to real optimization work, where DP helps compare structured options efficiently.
+code: |-
+  function climbWays(steps: number): number {
+    const ways = [1, 1];
+
+    for (let step = 2; step <= steps; step += 1) {
+      ways[step] = ways[step - 1] + ways[step - 2];
+    }
+
+    return ways[steps];
+  }
+
+  console.log(climbWays(5));
+practice: Describe a repeated subproblem inside route planning or budgeting where caching earlier answers would help.
+takeaway: Dynamic programming becomes useful when repeated subproblems are wasting work that could be reused.
+order: 10
+---
+
+Dynamic programming (DP) is about not doing the same work twice. Many hard-looking problems become manageable once you notice that smaller subproblems keep repeating.
+
+Instead of recalculating those subproblems every time, you store the answer and reuse it. That shift often transforms a slow exponential solution into a practical one.
+
+## The Two DP Signals
+
+DP usually appears when you have both:
+
+1. **Overlapping subproblems**
+   - the same smaller question shows up again and again
+2. **Optimal substructure**
+   - the best answer for the whole problem can be built from best answers to parts
+
+<Callout variant="note" title="DP is structured caching">
+  If you already understand caches and memoization, DP is “caching, but with a deliberate plan and state definition.”
+</Callout>
+
+## Memoization vs Tabulation
+
+### Memoization (Top-down)
+
+- write recursion that solves the problem
+- cache results in a map
+- avoid repeated work
+
+### Tabulation (Bottom-up)
+
+- build a table from smallest cases to largest
+- often simpler to reason about time/space once you see the state clearly
+
+Both solve the same class of problems. The “right” one depends on what you find easier to implement and debug.
+
+## The Most Important Skill: Define The State
+
+DP starts when you can say:
+
+> “dp[state] means ______”
+
+Examples:
+
+- `dp[i]` = best answer using the first `i` items
+- `dp[amount]` = best answer to reach this amount
+- `dp[i][j]` = best answer considering prefixes i and j (strings, grids)
+
+If you can define the state and the transition (“how do I get to the next state?”), DP becomes mechanical.
+
+## Real-World DP Examples
+
+### 1) Route Planning Variants
+
+Even if full routing uses graph algorithms, many subproblems are DP-shaped:
+
+- “best cost to reach cell (i, j) in a grid”
+- “best cost to reach stop k with constraints”
+
+### 2) Edit Distance / Similarity
+
+Autocorrect and “did you mean” features rely on DP patterns where you compare prefixes of strings.
+
+### 3) Resource Allocation
+
+Budgeting, packing, scheduling, and “choose the best subset” often lead to knapsack-style DP.
+
+### 4) Games
+
+DP appears when:
+
+- you evaluate best outcomes from states
+- you reuse results for repeated states (memoization)
+
+## Common Pitfalls
+
+- Choosing a state that is too large (explodes memory).
+- Forgetting base cases (dp tables need anchors like dp[0] = 0).
+- Not recognizing when a greedy approach is enough (DP is powerful, but you shouldn’t reach for it automatically).
+
+## Key Takeaway
+
+Dynamic programming is “reuse work on purpose.” If you can define the state and the transition, DP becomes a reliable tool for planning, optimization, and repeated-structure problems.
+- Would future steps benefit from reusing it?
+
+## Why it matters beyond interviews
+
+Although dynamic programming is famous in interview prep, the deeper lesson is practical optimization. The same thinking appears in cost planning, path selection, and resource allocation.
+
+The technique matters, but the mindset matters more: reuse structure when a problem repeats itself.
+
+## A better way to study it
+
+Before writing code, describe the problem in plain language:
+
+- What smaller problem keeps repeating?
+- What answer should I store?
+- How does one stored answer help build the next one?
+
+That plain-language step often matters more than memorizing templates.
+
+## A deeper practical lesson
+
+Dynamic programming is not mainly about memorizing famous problems. It is about recognizing reusable structure inside a difficult decision space.
+
+That is why it matters in real systems too, not only in coding interviews.

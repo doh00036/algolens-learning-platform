@@ -1,0 +1,120 @@
+---
+slug: flood-fill
+title: Flood Fill
+summary: Learn how flood fill expands through connected spaces in games, paint tools, and region detection.
+difficulty: Beginner
+category: AI and Game Dev
+whyItMatters: Flood fill powers paint buckets, region marking, map cleanup, and connected-area checks in game tools.
+learningGoals:
+  - Understand how a region-growing search works.
+  - Recognize when recursion or a queue can model connected cells.
+  - See flood fill in games, editors, and map generation.
+beginnerFocus: "Start with the idea of filling all reachable neighbors from one starting cell."
+intermediateFocus: "Then think about visited tracking, boundaries, and whether you want DFS recursion or BFS iteration."
+visual:
+  - Start with one cell and inspect its neighbors.
+  - Spread only into matching or allowed cells.
+  - Stop when walls, borders, or visited cells block expansion.
+useCase: Paint bucket tools, map region marking, and connected-area detection all use flood fill-shaped logic.
+realWorldExamples:
+  - A level editor can fill all tiles in a room to recolor them.
+  - A roguelike can detect whether a cave room is fully connected.
+  - A map tool can count how many cells belong to a terrain cluster.
+whenToUse:
+  - Use flood fill when you need to expand from one starting point into connected neighbors.
+  - Use it when the question is about regions, not shortest paths.
+  - Use it when you need to stop at barriers or change a whole connected area.
+pitfalls:
+  - Forgetting a visited set can cause infinite revisits.
+  - Deep recursive fill can overflow the call stack on large regions.
+  - Using flood fill when you actually need a shortest path will give the wrong mental model.
+performanceNotes:
+  - Every cell is processed at most once when visited correctly.
+  - Queue-based flood fill is safer on large maps than deep recursion.
+realWorldCases:
+  - title: Paint bucket
+    description: Clicking one tile recolors every connected tile with the same base color.
+    whyItFits: The action is about connected area growth, not path cost.
+  - title: Room detection
+    description: A level generator checks whether a cave room is one connected region or many fragments.
+    whyItFits: Flood fill is a simple way to label one region at a time.
+  - title: Tile cleanup
+    description: A map tool highlights all neighboring grass tiles so a designer can edit them together.
+    whyItFits: Connected tiles are exactly what flood fill explores.
+codeExamples:
+  - title: "Beginner example: recursive fill"
+    level: Beginner
+    scenario: A paint tool fills all matching tiles connected to the clicked cell.
+    code: |-
+      function floodFill(grid: string[][], row: number, col: number, target: string, replacement: string) {
+        if (grid[row]?.[col] !== target || target === replacement) return;
+
+        grid[row][col] = replacement;
+        floodFill(grid, row + 1, col, target, replacement);
+        floodFill(grid, row - 1, col, target, replacement);
+        floodFill(grid, row, col + 1, target, replacement);
+        floodFill(grid, row, col - 1, target, replacement);
+      }
+    explanation:
+      - The recursive step changes the current cell, then explores the four connected neighbors.
+      - The base checks stop walls, bounds, and already-changed tiles.
+      - This is a good teaching version, but large regions may need an iterative queue.
+code: |-
+  function floodFill(grid: string[][], row: number, col: number, target: string, replacement: string) {
+    if (grid[row]?.[col] !== target || target === replacement) return;
+
+    grid[row][col] = replacement;
+    floodFill(grid, row + 1, col, target, replacement);
+    floodFill(grid, row - 1, col, target, replacement);
+    floodFill(grid, row, col + 1, target, replacement);
+    floodFill(grid, row, col - 1, target, replacement);
+  }
+practice: Build a small 2D map and explain which cells should be filled from one starting point.
+takeaway: Flood fill is the simplest way to grow through a connected region one neighbor at a time.
+order: 13
+---
+
+Flood fill is one of the easiest game algorithms to visualize because you can literally watch the region grow. Start from one cell, expand into its allowed neighbors, and keep going until the region stops.
+
+## Mental Model
+
+Think of it as region-growing search:
+
+- choose a start cell
+- inspect neighboring cells
+- visit only the cells that belong to the same region
+- mark visited cells so you do not loop forever
+
+<Callout variant="note" title="Flood fill is not a shortest-path problem">
+  The goal is coverage of a connected area. If you need the shortest route between two points, use a pathfinding algorithm instead.
+</Callout>
+
+## Why It Matters In Games
+
+Flood fill shows up in level editors, terrain tools, and map generation. Designers use it to paint rooms, count regions, or clean up connected areas after generation.
+
+## Code Shape
+
+<CodeTabs
+  title="Flood fill in TypeScript"
+  tabs={[
+    {
+      label: "TypeScript",
+      language: "TypeScript",
+      description: "Recursive flood fill is the classic shape learners should recognize first.",
+      code: String.raw`function floodFill(grid: string[][], row: number, col: number, target: string, replacement: string) {
+  if (grid[row]?.[col] !== target || target === replacement) return;
+
+  grid[row][col] = replacement;
+  floodFill(grid, row + 1, col, target, replacement);
+  floodFill(grid, row - 1, col, target, replacement);
+  floodFill(grid, row, col + 1, target, replacement);
+  floodFill(grid, row, col - 1, target, replacement);
+}`
+    }
+  ]}
+/>
+
+## Key Takeaway
+
+Flood fill is the “fill all connected neighbors” algorithm. Once you can recognize that shape, you can spot it in paint tools, map tools, and region-based game logic.

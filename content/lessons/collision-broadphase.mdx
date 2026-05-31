@@ -1,0 +1,79 @@
+---
+slug: collision-broadphase
+title: Collision Broadphase
+summary: Learn how broadphase collision quickly filters objects before expensive precise checks.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Broadphase collision keeps physics and gameplay responsive by rejecting impossible collisions early.
+learningGoals:
+  - Understand the difference between broadphase and narrow phase.
+  - See why bounding boxes are used for quick filtering.
+  - Recognize how the search space is reduced before precision work starts.
+beginnerFocus: "Start with the idea of a quick yes/no filter."
+intermediateFocus: "Then think about which candidate pairs should move on to expensive collision math."
+visual:
+  - Draw simple bounding boxes around objects.
+  - Compare boxes to find likely overlaps.
+  - Only send likely hits to the expensive collision test.
+useCase: Physics engines, platformers, and action games all rely on broadphase filtering.
+realWorldExamples:
+  - A platformer checks which enemies might touch the player.
+  - A physics engine avoids testing every pair of bodies.
+  - A map editor highlights overlapping placed objects.
+whenToUse:
+  - Use it when many objects exist at once.
+  - Use it before expensive collision math.
+  - Use it when likely collisions are rare compared to all possible pairs.
+pitfalls:
+  - Broadphase is only a filter; it cannot prove a collision by itself.
+  - Too many false positives reduce the performance benefit.
+  - Poor bounding volumes can miss the intended scale of the object.
+performanceNotes:
+  - Broadphase can drastically reduce pair checks.
+  - Simple shapes are much cheaper than precise geometry.
+realWorldCases:
+  - title: Hit detection
+    description: A melee attack checks whether the enemy is inside a rough box first.
+    whyItFits: Cheap overlap tests prevent expensive math on every object.
+  - title: Physics engine
+    description: A simulation collects likely colliding bodies before narrow checks.
+    whyItFits: The engine needs a fast prefilter.
+  - title: Level editor
+    description: Placing props in a scene tests only likely overlaps.
+    whyItFits: Broadphase reduces the number of candidate objects.
+codeExamples:
+  - title: "Bounding box overlap"
+    level: Intermediate
+    scenario: Two rectangles are tested with a fast axis-aligned overlap check.
+    code: |-
+      type Box = { x: number; y: number; w: number; h: number };
+
+      function overlaps(a: Box, b: Box) {
+        return a.x < b.x + b.w &&
+               a.x + a.w > b.x &&
+               a.y < b.y + b.h &&
+               a.y + a.h > b.y;
+      }
+    explanation:
+      - Axis-aligned boxes are cheap to compare.
+      - If the boxes do not overlap, the precise collision can be skipped.
+      - This is the broadphase filter before the expensive step.
+code: |-
+  type Box = { x: number; y: number; w: number; h: number };
+
+  function overlaps(a: Box, b: Box) {
+    return a.x < b.x + b.w &&
+           a.x + a.w > b.x &&
+           a.y < b.y + b.h &&
+           a.y + a.h > b.y;
+  }
+practice: Explain why a quick bounding-box test is useful before a precise collision test.
+takeaway: Broadphase collision is the fast filter that keeps the expensive precise work under control.
+order: 18
+---
+
+Collision broadphase is the “cheap filter first” step in game physics. You do a quick overlap test to see which pairs are even worth a deeper look.
+
+## Key Takeaway
+
+Broadphase is a performance strategy: rule out impossible collisions quickly so the engine can focus on the few pairs that matter.

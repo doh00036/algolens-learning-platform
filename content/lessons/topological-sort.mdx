@@ -1,0 +1,73 @@
+---
+slug: topological-sort
+title: Topological Sort
+summary: Learn how topological sort orders dependencies in build systems, unlock trees, and game pipelines.
+difficulty: Intermediate
+category: Real-World Systems
+whyItMatters: Topological sort is the right tool whenever tasks must happen after their prerequisites.
+learningGoals:
+  - Understand dependency ordering.
+  - Learn why cycles break a valid order.
+  - See how build systems and game pipelines use it.
+beginnerFocus: "Think: prerequisites must come first."
+intermediateFocus: "Then learn how graphs with directions can be ordered only if they do not contain cycles."
+visual:
+  - Draw dependencies as arrows.
+  - Remove nodes with no remaining prerequisites.
+  - Repeat until all nodes are ordered.
+useCase: Build pipelines, asset processing, quest unlocks, and dependency planning all use topological sort.
+realWorldExamples:
+  - A game asset pipeline must process textures before models that depend on them.
+  - A quest system must unlock prerequisites before later quests appear.
+  - A build system must compile dependencies before dependent modules.
+whenToUse:
+  - Use it when tasks have dependency rules.
+  - Use it when order matters but the graph has no cycles.
+  - Use it when you need a valid execution sequence.
+pitfalls:
+  - Cycles make a topological ordering impossible.
+  - Forgetting a dependency can produce a broken order.
+  - Not all directed graphs can be sorted this way.
+performanceNotes:
+  - Topological sort runs in linear time with respect to nodes and edges.
+  - The graph must be acyclic for a valid result.
+realWorldCases:
+  - title: Build steps
+    description: Compile library A before app B that imports it.
+    whyItFits: Dependency order is the whole problem.
+  - title: Asset pipelines
+    description: Generate a texture before baking a level that uses it.
+    whyItFits: Some work depends on previous work finishing first.
+  - title: Unlock order
+    description: Complete prerequisite quests before showing the next quest.
+    whyItFits: Topological ordering respects the dependency chain.
+codeExamples:
+  - title: "Dependency order"
+    level: Intermediate
+    scenario: A node cannot be processed until its prerequisites are finished.
+    code: |-
+      const graph = new Map<string, string[]>([
+        ["compile", ["codegen"]],
+        ["package", ["compile"]],
+        ["codegen", []]
+      ]);
+    explanation:
+      - The arrows represent prerequisites.
+      - Nodes with no prerequisites can go first.
+      - The result is an order that respects every arrow.
+code: |-
+  const graph = new Map<string, string[]>([
+    ["compile", ["codegen"]],
+    ["package", ["compile"]],
+    ["codegen", []]
+  ]);
+practice: Draw a dependency graph for a simple game build pipeline and list a valid order.
+takeaway: Topological sort gives you a valid order only when dependency arrows do not form a cycle.
+order: 21
+---
+
+Topological sort is the dependency-ordering algorithm. Whenever one thing must happen before another, this is the graph tool you need.
+
+## Key Takeaway
+
+If a project or pipeline has prerequisites, topological sort turns that dependency graph into a valid execution order. If there is a cycle, the order cannot exist.

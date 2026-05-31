@@ -1,0 +1,81 @@
+---
+slug: spatial-hashing
+title: Spatial Hashing
+summary: Learn how spatial hashing speeds up nearby-object lookup in large game worlds.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Spatial hashing makes collision checks, nearby queries, and crowd logic much faster.
+learningGoals:
+  - Understand why nearby lookup is a performance problem.
+  - See how objects map into spatial buckets.
+  - Recognize when hashing space is better than checking everything.
+beginnerFocus: "Think of space as a set of buckets keyed by location."
+intermediateFocus: "Then connect bucket lookup to collision, neighbor search, and real-time performance."
+visual:
+  - Divide the world into cells.
+  - Put each object into one or more nearby cells.
+  - Only check nearby cells during a query.
+useCase: Games use spatial hashing for collision checks, crowd behavior, and near-object queries.
+realWorldExamples:
+  - A physics system finds which objects might touch each other.
+  - A crowd simulation checks only nearby agents.
+  - A world editor finds objects in the same region quickly.
+whenToUse:
+  - Use it when you need fast nearby lookup in large 2D or 3D spaces.
+  - Use it when brute-force all-pairs checking is too expensive.
+  - Use it when objects are distributed across a map or arena.
+pitfalls:
+  - Cells that are too large reduce the benefit.
+  - Cells that are too small increase bookkeeping.
+  - Forgetting neighboring cells can miss near collisions.
+performanceNotes:
+  - The bucket size should match the scale of your objects.
+  - Hash maps make cell lookup fast on average.
+realWorldCases:
+  - title: Enemy proximity
+    description: A game checks which enemies are close enough to react.
+    whyItFits: Nearby lookup is faster with spatial buckets than a full scan.
+  - title: Physics grouping
+    description: A physics system checks possible collisions only in relevant cells.
+    whyItFits: Spatial hashing reduces the search space.
+  - title: Editor selection
+    description: A world editor selects objects near the mouse position.
+    whyItFits: Hashing space gives a fast local query.
+codeExamples:
+  - title: "Bucket assignment"
+    level: Intermediate
+    scenario: An object is mapped into the cell that contains its coordinates.
+    code: |-
+      function cellKey(x: number, y: number, size: number) {
+        const cx = Math.floor(x / size);
+        const cy = Math.floor(y / size);
+        return `${cx}:${cy}`;
+      }
+
+      console.log(cellKey(42, 77, 32));
+    explanation:
+      - The world is broken into grid cells of a fixed size.
+      - The bucket key is derived from the object position.
+      - Nearby queries inspect the current cell and neighboring cells.
+code: |-
+  function cellKey(x: number, y: number, size: number) {
+    const cx = Math.floor(x / size);
+    const cy = Math.floor(y / size);
+    return `${cx}:${cy}`;
+  }
+
+  console.log(cellKey(42, 77, 32));
+practice: Describe how you would use buckets to find nearby players in an arena game.
+takeaway: Spatial hashing is a location-based lookup trick that keeps nearby queries fast.
+order: 17
+---
+
+Spatial hashing is one of the best examples of a “performance algorithm” in games. Instead of comparing every object to every other object, you group objects by space and only check nearby buckets.
+
+<Callout variant="note" title="The core idea">
+  If two objects are far apart, they probably do not need a collision or proximity check. Spatial hashing makes it cheap to ignore the impossible pairs.
+</Callout>
+
+## Key Takeaway
+
+Spatial hashing turns “check everything” into “check only what is nearby.” That is exactly the kind of practical optimization that makes real-time game systems scale.

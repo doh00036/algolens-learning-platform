@@ -1,0 +1,231 @@
+---
+slug: binary-search
+title: Binary Search
+summary: Cut search space in half each step and see why sorted data can turn big lookups into surprisingly fast ones.
+difficulty: Beginner
+category: Interview Prep
+whyItMatters: Binary search shows up whenever systems search sorted IDs, timestamps, version history, or level thresholds efficiently.
+learningGoals:
+  - Understand why sorted data changes the kind of search you can perform.
+  - Learn the core left-right-middle pattern without treating it like magic.
+  - Recognize boundary-search use cases in real systems.
+beginnerFocus: "Learn the half-elimination idea clearly before worrying about edge cases."
+intermediateFocus: "Practice thinking about boundaries, insertion points, and threshold lookups rather than only exact matches."
+visual:
+  - Start with the whole range and inspect the middle.
+  - If the target is smaller, focus only on the left half.
+  - If the target is larger, ignore the left half and continue on the right.
+useCase: Leaderboards, date ranges, deployment versions, and difficulty curves in games often use binary-search-style thinking.
+realWorldExamples:
+  - A game can use binary search to find the first difficulty threshold above a player's score.
+  - A deployment system can search sorted release versions to locate a target build quickly.
+  - A reporting tool can search sorted timestamps to jump to the relevant date range.
+  - Pricing or ranking systems can use binary-search logic to locate a cutoff point in ordered data.
+whenToUse:
+  - Use binary search when your data is sorted and you need fast lookups.
+  - Use it when you need to find thresholds, boundaries, or insertion points in ordered values.
+  - Use it when scanning linearly would be too slow for large datasets.
+pitfalls:
+  - The biggest mistake is forgetting that binary search requires sorted data.
+  - Off-by-one boundary errors are common when updating left and right pointers.
+  - Some learners memorize the code without understanding why half the space can be eliminated.
+performanceNotes:
+  - Binary search wins because each decision removes a large part of the remaining range.
+  - The speed benefit depends completely on already having ordered data.
+  - If sorting the data is expensive and only happens once, the tradeoff may still be worth it for many later searches.
+realWorldCases:
+  - title: Release history lookup
+    description: Deployment systems can search sorted version records to quickly find a target build or the nearest lower version.
+    whyItFits: The versions are ordered, so the search can keep cutting the candidate range in half.
+  - title: Leaderboard thresholding
+    description: A game can locate the first score that exceeds a rank threshold inside sorted score data.
+    whyItFits: The real goal is often a boundary, not just an exact value.
+  - title: Time-range navigation
+    description: A reporting tool can jump into a sorted list of timestamps without scanning from the beginning.
+    whyItFits: Ordered time data makes half-elimination a practical strategy.
+codeExamples:
+  - title: "Beginner example: exact match search"
+    level: Beginner
+    scenario: Find a target score in a sorted list without checking every value.
+    code: |-
+      function binarySearch(values: number[], target: number) {
+        let left = 0;
+        let right = values.length - 1;
+
+        while (left <= right) {
+          const middle = Math.floor((left + right) / 2);
+
+          if (values[middle] === target) return middle;
+          if (values[middle] < target) left = middle + 1;
+          else right = middle - 1;
+        }
+
+        return -1;
+      }
+    explanation:
+      - The algorithm checks the middle first because that choice gives the most information.
+      - If the middle value is too small, the left half can be ignored entirely.
+      - If it is too large, the right half can be ignored instead.
+  - title: "Real code example: first passing threshold"
+    level: Intermediate
+    scenario: A game platform wants the first score that qualifies for a new badge tier.
+    code: |-
+      function firstScoreAtOrAbove(values: number[], target: number) {
+        let left = 0;
+        let right = values.length - 1;
+        let answer = -1;
+
+        while (left <= right) {
+          const middle = Math.floor((left + right) / 2);
+
+          if (values[middle] >= target) {
+            answer = middle;
+            right = middle - 1;
+          } else {
+            left = middle + 1;
+          }
+        }
+
+        return answer;
+      }
+
+      console.log(firstScoreAtOrAbove([120, 180, 240, 300, 420], 250));
+    explanation:
+      - This version is not looking for equality only. It is looking for the first qualifying position.
+      - When a middle value qualifies, the code stores it and keeps searching left for an earlier match.
+      - This is a more realistic product-style use because thresholds and boundaries are common in real systems.
+code: |-
+  function binarySearch(values: number[], target: number) {
+    let left = 0;
+    let right = values.length - 1;
+
+    while (left <= right) {
+      const middle = Math.floor((left + right) / 2);
+
+      if (values[middle] === target) return middle;
+      if (values[middle] < target) left = middle + 1;
+      else right = middle - 1;
+    }
+
+    return -1;
+  }
+practice: Use binary search to find the first difficulty score that exceeds a player's rank threshold.
+takeaway: Binary search is fast because each decision eliminates half of the remaining search space.
+order: 4
+---
+
+Binary search is one of the clearest examples of how structure changes performance. When data is sorted, you can stop treating search like a one-by-one scan and start treating it like a sequence of smart cuts.
+
+## The Mental Model
+
+Binary search is “guess the middle, then cut the impossible half”:
+
+1. Look at the middle element.
+2. If it’s too small, ignore the entire left half.
+3. If it’s too large, ignore the entire right half.
+4. Repeat until the range is empty.
+
+<ComplexityTable
+  rows={[
+    {
+      operation: "Search in sorted array",
+      time: "O(log n)",
+      space: "O(1)",
+      note: "Each step halves the remaining range."
+    },
+    {
+      operation: "Search in unsorted array",
+      time: "O(n)",
+      space: "O(1)",
+      note: "You cannot safely eliminate halves without order."
+    }
+  ]}
+/>
+
+<Callout variant="warning" title="Binary search requires a monotonic property">
+  “Sorted array” is the most common monotonic property, but it’s not the only one. You can binary search any situation where the answer flips in one direction: false...false...false...true...true. That’s why boundary searches show up in real systems.
+</Callout>
+
+## Real-World Binary Search (Not Just “Find 7”)
+
+Most production uses are boundary searches:
+
+- first time a metric crossed a threshold
+- earliest build that fails tests (first bad build)
+- earliest day a user churned (based on sorted events)
+- minimum capacity that satisfies an SLA (monotonic “works / doesn’t work” check)
+
+### Example: First Value >= Threshold
+
+This shows up in products as “first plan tier that fits,” “first result above a score,” or “first day above a limit.”
+
+The key difference from “find exact match” is this behavior:
+
+- when `mid` qualifies, you **keep searching left** to find the *first* qualifying position
+
+## Common Mistakes (And How To Avoid Them)
+
+### Mistake: Off-by-one bugs and infinite loops
+
+Binary search is notorious for these because you’re shrinking an interval and you must guarantee it always shrinks.
+
+Rules that help:
+
+- Choose a clear invariant (what does `left` and `right` mean?).
+- Update the boundary *past* `mid` when eliminating (`left = mid + 1`, `right = mid - 1`) for classic equality search.
+- For boundary search, make sure you still shrink (`right = mid - 1` or `left = mid + 1`) depending on your chosen invariant.
+
+### Mistake: Forgetting duplicates
+
+If duplicates exist, “find exact match” might return *any* matching index. If you need “first” or “last,” you must use the boundary-search variant.
+
+### Mistake: Using binary search on data that isn’t actually sorted
+
+In a real system, “sorted” can be violated by:
+
+- partial updates
+- eventual consistency
+- time skew
+- mixing different versions of data
+
+If the sorted property is not guaranteed, binary search becomes a correctness risk, not a performance win.
+
+## The Bigger Lesson
+
+Binary search teaches a product-level idea: **if you can design your data so the truth is monotonic**, you can build fast decision procedures.
+
+That’s why it’s used in:
+
+- performance tuning (minimum resources to pass)
+- rollout systems (first failing version)
+- search systems (lower/upper bounds)
+
+## Key Takeaway
+
+Binary search is fast because each decision eliminates half the remaining space. In real systems, the most important form is boundary search: finding the first point where something becomes true.
+
+Beginners often memorize the loop and forget the precondition.
+
+- the data must already be sorted
+- your left and right boundaries must update carefully
+- off-by-one mistakes are common when the loop condition is unclear
+
+## Real-world pattern
+
+Even when you are not literally implementing textbook binary search, the idea shows up in systems that keep narrowing a range: version lookup, pricing thresholds, rank cutoffs, or tuning parameters.
+
+## A deeper lesson behind binary search
+
+Binary search is valuable beyond the algorithm itself because it trains a powerful habit: use structure to remove impossible options quickly.
+
+That habit shows up in debugging, optimization, and product decisions too. Sometimes the real win is not the exact code, but the mindset of cutting the search space down intelligently.
+
+## How to practice binary search well
+
+Do not stop after writing the standard exact-match version. Practice these variations too:
+
+- first value at or above a threshold
+- last value at or below a threshold
+- insertion point for a new value
+
+Those versions build the real understanding.

@@ -1,0 +1,221 @@
+---
+slug: hash-tables
+title: Hash Tables
+summary: Understand fast lookup through keys and why hash tables feel like the secret engine behind modern software.
+difficulty: Beginner
+category: DSA Fundamentals
+whyItMatters: Hash tables power caches, session stores, dictionaries, autocomplete state, and any place that needs fast key-based access.
+learningGoals:
+  - Understand the difference between key-based access and position-based access.
+  - Recognize where hash tables appear in product code.
+  - Learn why key design matters almost as much as the structure itself.
+beginnerFocus: "Start with the core promise that a key can lead you to data much faster than a scan."
+intermediateFocus: "Then look at collisions, key design, and why hash tables are often used inside caches, counters, and lookup-heavy systems."
+visual:
+  - A key goes through a hash function and lands in a bucket.
+  - Most lookups jump directly to the right area instead of scanning everything.
+  - When keys collide, the structure needs a strategy for sharing or probing.
+useCase: User profile lookup by ID, feature flags by name, and in-memory caching all rely heavily on key-to-value retrieval.
+realWorldExamples:
+  - A web app can store user sessions by session ID for fast retrieval.
+  - A feature flag system often maps flag names to their current values.
+  - Word counters and frequency trackers use hash-table thinking to count occurrences by key.
+  - Caching layers often store expensive results under a request key or query signature.
+whenToUse:
+  - Use a hash table when lookup by key matters more than ordered position.
+  - Use it for dictionaries, caches, flags, counters, and ID-based retrieval.
+  - Use it when fast membership checking or key-based updates are common.
+pitfalls:
+  - Hash tables do not maintain sorted order, so they are weak when ordered traversal matters.
+  - Beginners often ignore collisions and assume every lookup is magically perfect.
+  - A bad key design can make the data harder to reason about even if the structure is fast.
+performanceNotes:
+  - Hash tables are usually chosen because lookup, insert, and update by key are strong operations.
+  - Their practical speed depends on good hashing and sensible collision handling behind the scenes.
+  - They are ideal when direct key access matters more than sorted order.
+realWorldCases:
+  - title: Session lookup
+    description: A web app stores session data under a session identifier so requests can find the right user state quickly.
+    whyItFits: Session management is key-based by nature, which makes hash-table access a strong fit.
+  - title: Feature flags
+    description: A product can map feature names to enabled states or rollout configuration.
+    whyItFits: Flags are looked up by identity, not by position, so key-value access is the right mental model.
+  - title: Frequency counting
+    description: Analytics and text-processing tools often count occurrences by item name or token.
+    whyItFits: Hash tables make repeated updates by key simple and efficient.
+codeExamples:
+  - title: "Beginner example: user lookup by key"
+    level: Beginner
+    scenario: Store learner profiles by username so each profile can be retrieved directly.
+    code: |-
+      const profiles = new Map<string, { streak: number }>();
+
+      profiles.set("doga", { streak: 12 });
+      profiles.set("ada", { streak: 4 });
+
+      console.log(profiles.get("doga"));
+    explanation:
+      - The key is the username, not a numeric position in a list.
+      - This makes retrieval feel direct because the code asks for identity, not index.
+      - That is the core mental shift behind hash tables.
+  - title: "Real code example: caching lesson progress"
+    level: Intermediate
+    scenario: A learning platform caches progress entries by a combined learner-and-lesson key.
+    code: |-
+      type Progress = {
+        percent: number;
+        updatedAt: string;
+      };
+
+      const progressCache = new Map<string, Progress>();
+
+      function progressKey(userId: string, lessonSlug: string) {
+        return `${userId}:${lessonSlug}`;
+      }
+
+      function saveProgress(userId: string, lessonSlug: string, percent: number) {
+        progressCache.set(progressKey(userId, lessonSlug), {
+          percent,
+          updatedAt: new Date().toISOString()
+        });
+      }
+
+      function getProgress(userId: string, lessonSlug: string) {
+        return progressCache.get(progressKey(userId, lessonSlug));
+      }
+
+      saveProgress("user-12", "arrays", 60);
+      console.log(getProgress("user-12", "arrays"));
+    explanation:
+      - The key combines the user and the lesson so the lookup target is unique.
+      - The structure is realistic because many apps cache state using composite keys.
+      - This example also shows why key design is part of the lesson, not just an implementation detail.
+code: |-
+  const profiles = new Map<string, { streak: number }>();
+  profiles.set("doga", { streak: 12 });
+  profiles.set("ada", { streak: 4 });
+
+  console.log(profiles.get("doga"));
+practice: Create a key-value model for lesson progress and list what the key should be for each learner.
+takeaway: Hash tables feel fast because they turn lookup into a key-to-location jump instead of a scan.
+order: 5
+---
+
+A hash table stores data using keys (like `userId`, `email`, `lessonSlug`) instead of relying on position. A hash function maps each key to a bucket/location.
+
+If arrays are about **position**, hash tables are about **identity**.
+
+## The Mental Model
+
+Imagine a wall of labeled drawers:
+
+- You don’t search every drawer for “Ada.”
+- You go to the drawer labeled by the key: `"ada"`.
+
+In code, the hash function is what turns the label into “which drawer should I open?”
+
+<ComplexityTable
+  rows={[
+    { operation: "Get by key", time: "Average O(1)", space: "O(1)", note: "Fast when hashing distributes keys well." },
+    { operation: "Insert/update", time: "Average O(1)", space: "O(1)", note: "May resize occasionally." },
+    { operation: "Delete by key", time: "Average O(1)", space: "O(1)", note: "Same story as get/put." },
+    { operation: "Worst-case get/put", time: "O(n)", space: "O(1)", note: "Pathological collisions." }
+  ]}
+/>
+
+<Callout variant="note" title="Why average O(1) is enough in practice">
+  Real implementations resize (rehash) when the table gets too full, keeping the load factor under control. That’s why performance is typically stable in real systems.
+</Callout>
+
+## Collisions: The Real Detail That Matters
+
+Two different keys can hash to the same bucket. When that happens, the implementation must resolve the collision (commonly by storing a small list/structure in that bucket).
+
+What you should remember:
+
+- Collisions don’t “break” hash tables.
+- They are normal and expected.
+- Performance depends on keeping collision chains short.
+
+## Real-World Places Hash Tables Show Up
+
+### 1) User Sessions And Authentication
+
+Session tokens map to session state:
+
+- key: `sessionToken`
+- value: `{ userId, expiresAt, scopes }`
+
+The whole product depends on “fast lookup by identity.” That’s hash-table territory.
+
+### 2) Caching (The Backbone Of Performance)
+
+Caches are almost always key-value stores:
+
+- key: request signature, userId, URL, “page:123”
+- value: response, computed result, rendered HTML, etc.
+
+If you’ve ever used:
+
+- `Map`, `Dictionary`, `HashMap`
+- Redis (conceptually key-value even if it offers more)
+
+...you’ve used the hash-table idea.
+
+### 3) Counting, Grouping, Deduplication
+
+Any time you hear:
+
+- “count frequencies”
+- “group by category”
+- “remove duplicates”
+
+...your brain should immediately think: **hash table**.
+
+### 4) Game Development: Entity Lookup
+
+Games often need “find the entity by id” or “check if this tile coordinate has an object.” Those are identity lookups, and hash maps/sets are a natural fit.
+
+<Callout variant="warning" title="Keys must be stable">
+  In many languages, using a mutable object as a key is risky. If the key changes after insertion, you can lose the ability to find it again. Use stable identifiers (strings, ints, immutable tuples) for keys.
+</Callout>
+
+## A Big Production Pattern: LRU Cache Needs A Hash Table
+
+An LRU cache needs:
+
+- O(1) lookup by key (hash table)
+- O(1) “move this item to the front” (usually a doubly linked list)
+
+This is why “hash table + linked list” is a famous real-system combo.
+
+## Key Takeaway
+
+Hash tables are the default structure for “lookup by identity.” When you stop thinking in positions and start thinking in keys, you’ll see hash tables everywhere: sessions, caching, grouping, dedup, and entity lookup.
+- configuration maps
+- counting frequencies
+
+## Important tradeoff
+
+Hash tables feel fast, but their performance depends on a reasonable hashing strategy and collision handling. For beginners, the key idea is simple: key-based access can be dramatically better than scanning.
+
+## How to think about keys
+
+A lot of the practical quality of a hash-table design comes from the key itself.
+
+Good keys are:
+
+- stable
+- unique enough for the task
+- easy to derive consistently
+
+This is why learning hash tables is partly about data modeling, not just the structure.
+
+## What to learn deeply here
+
+To really understand hash tables, do not focus only on the phrase "fast lookup." Also study:
+
+- what the key represents
+- whether order matters
+- how collisions affect the idea
+- why maps, caches, and counters all feel related

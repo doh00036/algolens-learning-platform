@@ -1,0 +1,77 @@
+---
+slug: behavior-trees
+title: Behavior Trees
+summary: Learn how behavior trees structure game AI decisions with selectors, sequences, and actions.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Behavior trees are a popular way to make NPC logic readable and flexible.
+learningGoals:
+  - Understand selectors, sequences, and leaf actions.
+  - See how behavior trees differ from finite state machines.
+  - Learn why they are popular in game AI.
+beginnerFocus: "Start with the idea of nested decision branches."
+intermediateFocus: "Then study how behavior trees can compose many small behavior pieces into large AI logic."
+visual:
+  - A selector chooses among child behaviors.
+  - A sequence only succeeds if every step succeeds.
+  - Leaf nodes perform the actual action.
+useCase: NPC behavior, patrol logic, combat decisions, and utility flows are common uses.
+realWorldExamples:
+  - An enemy can check health, then attack, then retreat.
+  - A guard can patrol, investigate, or chase.
+  - A companion AI can choose between helping, waiting, or moving.
+whenToUse:
+  - Use it when behavior should be modular and readable.
+  - Use it when AI logic is more complex than a few states.
+  - Use it when designers need a structure that is easy to tune.
+pitfalls:
+  - Deep trees can become hard to reason about.
+  - Poor ordering can create weird behavior.
+  - Behavior trees still need good leaf actions to feel smart.
+performanceNotes:
+  - They are usually cheap enough for real-time AI.
+  - Their main benefit is structure and maintainability.
+realWorldCases:
+  - title: Guard AI
+    description: A guard checks for threats, then patrols if nothing is wrong.
+    whyItFits: The tree clearly expresses the decision order.
+  - title: Combat NPC
+    description: An enemy chooses attack or retreat depending on health.
+    whyItFits: Small behaviors compose into larger decisions.
+  - title: Companion behavior
+    description: A companion helps the player if the conditions are right.
+    whyItFits: Behavior trees make this kind of layered logic easier to tune.
+codeExamples:
+  - title: "Selector and sequence"
+    level: Intermediate
+    scenario: A simple AI checks options in order until one succeeds.
+    code: |-
+      function selector(nodes: Array<() => boolean>) {
+        return nodes.some((node) => node());
+      }
+
+      function sequence(nodes: Array<() => boolean>) {
+        return nodes.every((node) => node());
+      }
+    explanation:
+      - A selector tries children until one works.
+      - A sequence requires every child to succeed.
+      - This forms the backbone of behavior tree logic.
+code: |-
+  function selector(nodes: Array<() => boolean>) {
+    return nodes.some((node) => node());
+  }
+
+  function sequence(nodes: Array<() => boolean>) {
+    return nodes.every((node) => node());
+  }
+practice: Explain how a selector differs from a sequence in an NPC decision tree.
+takeaway: Behavior trees make AI behavior easier to read by composing small decision pieces into a larger tree.
+order: 20
+---
+
+Behavior trees are a clean way to write game AI that is more modular than a single giant if-else chain. They are especially useful when many small behavior rules need to work together.
+
+## Key Takeaway
+
+Behavior trees are about composable decision-making. If FSMs are about explicit modes, behavior trees are about structured decision branches.

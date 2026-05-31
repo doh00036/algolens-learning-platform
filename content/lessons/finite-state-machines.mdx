@@ -1,0 +1,79 @@
+---
+slug: finite-state-machines
+title: Finite State Machines
+summary: Learn how finite state machines model predictable behavior in games, UI, and AI systems.
+difficulty: Beginner
+category: AI and Game Dev
+whyItMatters: FSMs make character behavior, menus, and interactive systems easier to reason about.
+learningGoals:
+  - Understand states, events, and transitions.
+  - Learn why FSMs are useful for predictable behavior.
+  - See how game characters and UI flows can be modeled as states.
+beginnerFocus: "Think of a state as the current mode of the system."
+intermediateFocus: "Then think about transitions as the legal ways to move from one mode to another."
+visual:
+  - Start in one state such as idle.
+  - An event moves the system to a new state.
+  - Guards stop illegal transitions.
+useCase: Character behavior, menus, and UI flow are all easy to model with state machines.
+realWorldExamples:
+  - A player character can move between idle, running, jumping, and attacking.
+  - A menu can move from closed to open to settings.
+  - An enemy AI can switch between patrol and chase modes.
+whenToUse:
+  - Use it when the system has a small number of clear modes.
+  - Use it when transitions are easy to define.
+  - Use it when you want predictable behavior that is easy to debug.
+pitfalls:
+  - Too many states can make the machine messy.
+  - Hidden transitions make debugging harder.
+  - Using FSMs for problems that need more flexible logic can become restrictive.
+performanceNotes:
+  - FSMs are simple and cheap to evaluate.
+  - Their value is clarity more than raw speed.
+realWorldCases:
+  - title: Player control
+    description: A character changes state based on input and physics.
+    whyItFits: The allowed modes are clear and finite.
+  - title: Menu flow
+    description: A menu system opens, pauses, and closes with transitions.
+    whyItFits: The interaction has a small number of explicit states.
+  - title: Enemy alertness
+    description: An enemy switches from idle to alert to chase.
+    whyItFits: State-based behavior is easy to inspect and tune.
+codeExamples:
+  - title: "Simple FSM"
+    level: Beginner
+    scenario: A character state changes when different events happen.
+    code: |-
+      type State = "idle" | "run" | "jump";
+
+      let state: State = "idle";
+
+      function handle(event: string) {
+        if (state === "idle" && event === "move") state = "run";
+        if (state === "run" && event === "jump") state = "jump";
+      }
+    explanation:
+      - The current state tells you what the system can do next.
+      - Events trigger transitions.
+      - This is predictable and easy to debug.
+code: |-
+  type State = "idle" | "run" | "jump";
+
+  let state: State = "idle";
+
+  function handle(event: string) {
+    if (state === "idle" && event === "move") state = "run";
+    if (state === "run" && event === "jump") state = "jump";
+  }
+practice: Draw a 4-state machine for a game character and list the events that move between states.
+takeaway: A finite state machine models a system with clear modes and clear transitions between them.
+order: 19
+---
+
+Finite state machines are one of the most practical ways to model predictable behavior. If you can define the current mode and the allowed transitions, the logic becomes much easier to understand.
+
+## Key Takeaway
+
+FSMs are perfect when the behavior is a small, explicit set of states. That is why they show up so often in game characters, menus, and UI workflows.

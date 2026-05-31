@@ -1,0 +1,241 @@
+---
+slug: graphs
+title: Graphs
+summary: See how graphs model relationships between things and why they are essential for maps, networks, recommendations, and pathfinding.
+difficulty: Intermediate
+category: Real-World Systems
+whyItMatters: Graphs help systems reason about connections, which makes them foundational for maps, social platforms, dependency tracking, and game navigation.
+learningGoals:
+  - Understand graphs as a structure for relationships, not simple order.
+  - Learn how nodes and edges map onto real systems.
+  - Recognize why traversal and visited tracking matter in cyclic structures.
+beginnerFocus: "Start by translating every graph into plain language: what are the nodes and what do the edges mean?"
+intermediateFocus: "Then move into traversal questions, cycles, reachability, and why graphs power maps, recommendations, and dependencies."
+visual:
+  - Think of nodes as places, people, or objects and edges as the connections between them.
+  - Some graphs are sparse with just a few links, while others are dense and highly connected.
+  - Traversal means exploring the structure in a deliberate way to answer questions about reachability or shortest paths.
+useCase: Maps, social graphs, package dependencies, and recommendation engines all depend on relationship modeling.
+realWorldExamples:
+  - A map app treats locations as nodes and roads as edges.
+  - A social network models users and their friendships or follows as a graph.
+  - Package managers track dependencies between software packages as a graph.
+  - Recommendation systems often use relationship graphs between users, items, and behaviors.
+realWorldCases:
+  - title: Social relationships
+    description: Users follow or friend other users, creating a network of connections.
+    whyItFits: The most important information is not just the users themselves, but how they relate to one another.
+  - title: Dependency systems
+    description: Software packages depend on other packages, which creates a web of requirements.
+    whyItFits: A graph naturally models which packages connect and which paths lead to others.
+  - title: Recommendation networks
+    description: Items, users, or behaviors can be linked based on co-viewing, similarity, or shared interest.
+    whyItFits: Recommendation logic often depends on connection patterns rather than simple lists.
+  - title: Road maps
+    description: Locations connect through roads, turns, and available routes.
+    whyItFits: This is one of the clearest real-world graph examples because routes matter more than raw ordering.
+whenToUse:
+  - Use graphs when the central question is about connection, reachability, or paths.
+  - Use them when one item can relate to many others in flexible ways.
+  - Use them for maps, social systems, dependencies, and network analysis.
+pitfalls:
+  - Graphs can become conceptually heavy if you do not define what nodes and edges represent clearly.
+  - Learners often confuse trees and graphs even though trees are only one special graph case.
+  - Traversal can loop forever if you do not track visited nodes in cyclic graphs.
+performanceNotes:
+  - Graph work often becomes expensive when the network is large and traversal must explore many branches.
+  - Tracking visited nodes is critical in graphs with cycles to avoid repeated work or infinite loops.
+  - The clearest graph designs start with a precise definition of what nodes and edges mean.
+codeExamples:
+  - title: "Beginner example: friendship network"
+    level: Beginner
+    scenario: Represent a tiny social graph where users connect to other users.
+    code: |-
+      const network = {
+        userA: ["userB", "userC"],
+        userB: ["userD"],
+        userC: ["userD", "userE"],
+        userD: [],
+        userE: []
+      };
+
+      console.log(network);
+    explanation:
+      - Each key is a node in the graph.
+      - The array of neighbors shows which other nodes it connects to.
+      - Even this simple representation helps learners see relationships instead of just a list.
+  - title: "Real code example: reachability with visited tracking"
+    level: Intermediate
+    scenario: Check whether one page can reach another through linked connections in a content graph.
+    code: |-
+      const graph: Record<string, string[]> = {
+        Home: ["Algorithms", "AI"],
+        Algorithms: ["Arrays", "Graphs"],
+        AI: ["Decision Trees"],
+        Arrays: [],
+        Graphs: ["Pathfinding"],
+        "Decision Trees": [],
+        Pathfinding: []
+      };
+
+      function canReach(start: string, target: string) {
+        const visited = new Set<string>();
+        const stack = [start];
+
+        while (stack.length > 0) {
+          const current = stack.pop();
+          if (!current || visited.has(current)) continue;
+          if (current === target) return true;
+
+          visited.add(current);
+          for (const neighbor of graph[current] ?? []) {
+            stack.push(neighbor);
+          }
+        }
+
+        return false;
+      }
+
+      console.log(canReach("Home", "Pathfinding"));
+    explanation:
+      - The visited set prevents the traversal from repeating the same node forever in cyclic graphs.
+      - Using a stack here creates a depth-first exploration pattern.
+      - "This example is closer to real graph work because it asks a meaningful product question: can one thing reach another?"
+code: |-
+  const network = {
+    userA: ["userB", "userC"],
+    userB: ["userD"],
+    userC: ["userD", "userE"],
+    userD: [],
+    userE: []
+  };
+
+  console.log(network);
+practice: Draw a graph for five friends in a social app and identify which node is the most connected.
+takeaway: Graphs are the go-to structure when the main idea is connection instead of simple order or hierarchy.
+order: 8
+---
+
+Graphs are one of the most useful structures in real software because the world is full of relationships:
+
+- a place connects to other places
+- a user follows other users
+- a service depends on other services
+- a game state leads to other states
+
+Unlike trees, graphs can have cycles and cross-links. That makes them flexible enough for messy real systems, but it also means traversal needs rules (like “visited” tracking).
+
+## The Mental Model
+
+A graph is:
+
+- nodes (things)
+- edges (relationships between things)
+
+Edges can be:
+
+- directed (A -> B, “follows”)
+- undirected (A <-> B, “friends”)
+- weighted (edge has a cost, distance, time)
+
+<ComplexityTable
+  rows={[
+    {
+      operation: "Traverse with BFS/DFS (adjacency list)",
+      time: "O(V + E)",
+      space: "O(V)",
+      note: "V = nodes, E = edges. 'Visited' avoids cycles."
+    }
+  ]}
+/>
+
+## Representations You’ll See In Code
+
+### Adjacency List (Most Common)
+
+- For each node, store a list of neighbors.
+- Great for sparse graphs (most real graphs are sparse).
+
+### Adjacency Matrix
+
+- 2D table: matrix[u][v] is true/weight if edge exists.
+- Useful when graph is dense or you need fast “edge exists?” checks.
+
+## Real-World Graph Problems
+
+### 1) Social Networks (Reachability + Recommendations)
+
+Graphs answer product questions like:
+
+- “Can A reach B?” (mutual network, invite chains)
+- “People you may know” (shared neighbors)
+- “Communities” (clusters)
+
+### 2) Dependencies (Build Systems, Package Managers, Microservices)
+
+Dependency graphs show:
+
+- what must be built first (topological sort)
+- what breaks if a service fails (impact analysis)
+
+### 3) Navigation (Maps, Routing, Pathfinding)
+
+Road networks are graphs:
+
+- nodes = intersections
+- edges = roads
+- weights = distance, time, traffic
+
+Shortest path becomes a graph algorithm problem (Dijkstra/A*).
+
+### 4) State Machines (Games, Workflows, UI)
+
+Many workflows are graphs of states:
+
+- checkout flow states
+- quest states in a game
+- onboarding screens
+
+## The Two Traversals You Must Know
+
+### BFS (Queue)
+
+- explores “by layers”
+- finds shortest path in *unweighted* graphs (fewest edges)
+
+### DFS (Stack/Recursion)
+
+- goes deep into one path before exploring others
+- great for “explore everything,” cycle detection, and backtracking
+
+<Callout variant="warning" title="Don’t forget visited">
+  In graphs with cycles, traversal without a visited set can loop forever. Any time you see “graph,” your default should be: maintain `visited`.
+</Callout>
+
+## Key Takeaway
+
+Graphs are the “connection-first” structure. Once you can represent connections (adjacency lists) and traverse safely (BFS/DFS + visited), huge categories of real systems become understandable: social networks, dependencies, maps, and game states.
+
+## Why graphs feel harder than trees
+
+Trees are a special case with clearer structure. Graphs are more flexible, which means they can also be messier.
+
+That messiness is exactly why they match real systems so well. Social platforms, maps, dependency systems, and multiplayer worlds are rarely neat hierarchies.
+
+## A useful study strategy
+
+When a graph feels abstract, immediately translate it into:
+
+- what the nodes are
+- what the edges mean
+- what question you are trying to answer
+
+That simple translation removes a lot of confusion.
+
+## A deeper mindset for graphs
+
+Graphs become much easier when you stop asking "What algorithm is this?" too early and instead ask:
+
+- What is the relationship?
+- What question am I trying to answer about the relationship?
+- What traversal pattern matches that question?

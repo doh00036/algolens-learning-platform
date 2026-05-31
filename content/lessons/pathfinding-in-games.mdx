@@ -1,0 +1,239 @@
+---
+slug: pathfinding-in-games
+title: Pathfinding in Games
+summary: See how graph-based search helps characters move intelligently through maps, obstacles, and goals.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Pathfinding is one of the clearest places where algorithms stop feeling abstract and start feeling alive on screen.
+learningGoals:
+  - Understand pathfinding as graph search applied to movement through space.
+  - Learn how heuristics guide search toward promising routes.
+  - See why product goals like realism and feel can matter as much as shortest distance.
+beginnerFocus: "Start by understanding the map as nodes, obstacles, and a goal rather than jumping straight into A* details."
+intermediateFocus: "Then think about costs, heuristics, and why the best path for a product experience may differ from the mathematically shortest one."
+visual:
+  - Break the map into walkable nodes.
+  - Track the cost to reach each node and a guess for how close it is to the goal.
+  - Expand the most promising option until a route is found.
+useCase: NPC movement, puzzle solvers, robotics simulations, and map apps all use related path-search ideas.
+realWorldExamples:
+  - An NPC in a strategy game needs to move around walls and terrain to reach a target.
+  - A robot in a warehouse must choose a valid route through shelves and aisles.
+  - A map app searches for a route between locations while considering road connections.
+  - Puzzle games use pathfinding-style logic to test whether a route is still possible after player moves.
+realWorldCases:
+  - title: NPC navigation
+    description: An enemy or companion needs to move through a level while respecting blocked tiles and terrain.
+    whyItFits: The problem is fundamentally about finding a good route through constrained space.
+  - title: Warehouse robotics
+    description: A robot chooses a route through aisles while avoiding blocked or expensive movement zones.
+    whyItFits: Pathfinding becomes a practical route-selection problem under physical constraints.
+  - title: Map routing
+    description: A navigation app finds a route between two places while considering connections between roads.
+    whyItFits: This is a real-world graph search problem expressed through geography.
+  - title: Puzzle-state solvability
+    description: A puzzle game may need to know whether a goal remains reachable after a player move.
+    whyItFits: The route question is still central even if the space is abstract.
+whenToUse:
+  - Use pathfinding when movement through space is the problem, not just raw connection.
+  - Use it when the system must compare possible routes and choose a good one.
+  - Use it when maps, grids, terrain costs, or obstacles shape the solution.
+pitfalls:
+  - The mathematically shortest path may not be the best path for game feel or user experience.
+  - Beginners sometimes jump into A* details before understanding the graph underneath.
+  - Poor heuristics can make the search weaker or less efficient than expected.
+performanceNotes:
+  - Pathfinding cost depends on how large the search space is and how effectively the heuristic narrows the search.
+  - A strong heuristic can reduce wasted exploration, while a weak one may behave closer to brute-force search.
+  - In interactive systems, path quality and responsiveness often matter together.
+codeExamples:
+  - title: "Beginner example: graph-shaped map"
+    level: Beginner
+    scenario: Represent a simple movement graph where each node connects to reachable neighbors.
+    code: |-
+      type Node = { id: string; neighbors: string[] };
+
+      const graph: Record<string, Node> = {
+        A: { id: "A", neighbors: ["B", "C"] },
+        B: { id: "B", neighbors: ["D"] },
+        C: { id: "C", neighbors: ["D"] },
+        D: { id: "D", neighbors: [] }
+      };
+
+      console.log(graph);
+    explanation:
+      - The map is simplified into nodes and neighbor connections.
+      - This representation makes movement look like a graph problem instead of a vague spatial one.
+      - It is the right starting point before learners move into more advanced search strategies.
+  - title: "Real code example: breadth-first path discovery"
+    level: Intermediate
+    scenario: Find a shortest path in an unweighted map by expanding outward from the start.
+    code: |-
+      const graph: Record<string, string[]> = {
+        Start: ["A", "B"],
+        A: ["C"],
+        B: ["C", "D"],
+        C: ["Goal"],
+        D: [],
+        Goal: []
+      };
+
+      function shortestPath(start: string, goal: string) {
+        const queue: Array<{ node: string; path: string[] }> = [{ node: start, path: [start] }];
+        const visited = new Set<string>();
+
+        while (queue.length > 0) {
+          const current = queue.shift();
+          if (!current || visited.has(current.node)) continue;
+          if (current.node === goal) return current.path;
+
+          visited.add(current.node);
+          for (const neighbor of graph[current.node] ?? []) {
+            queue.push({ node: neighbor, path: [...current.path, neighbor] });
+          }
+        }
+
+        return null;
+      }
+
+      console.log(shortestPath("Start", "Goal"));
+    explanation:
+      - The queue explores the map in expanding layers, which is why breadth-first search can find the shortest path in an unweighted graph.
+      - The visited set avoids repeating work on already explored nodes.
+      - This is a more realistic code example because it returns an actual route rather than only storing connections.
+code: |-
+  type Node = { id: string; neighbors: string[] };
+
+  const graph: Record<string, Node> = {
+    A: { id: "A", neighbors: ["B", "C"] },
+    B: { id: "B", neighbors: ["D"] },
+    C: { id: "C", neighbors: ["D"] },
+    D: { id: "D", neighbors: [] }
+  };
+
+  console.log(graph);
+practice: Sketch a simple 5-node map and explain how a heuristic could help choose a route faster.
+takeaway: Pathfinding shows how graph search becomes tangible when movement, space, and goals are visible.
+order: 12
+---
+
+Pathfinding is one of the most satisfying algorithm topics because you can *see* it happen. A character needs to move, the world has constraints, and the algorithm searches for a route that makes sense.
+
+Under the surface, pathfinding is a graph problem:
+
+- positions become nodes
+- valid moves become edges
+- movement cost becomes edge weight
+
+Good pathfinding makes a world feel intelligent; bad pathfinding makes a world feel broken.
+
+## The Mental Model
+
+Pathfinding is navigation under constraints:
+
+- start
+- goal
+- obstacles
+- optionally: different terrain costs (mud vs road)
+
+The algorithm is how you decide which options to explore first.
+
+## The Three Algorithms Game Dev Learners Should Know
+
+### 1) BFS (Queue) for Unweighted Grids
+
+Use BFS when:
+
+- every move costs the same (each step is 1)
+- you want the shortest path in number of steps
+
+### 2) Dijkstra (Priority Queue) for Weighted Costs
+
+Use Dijkstra when:
+
+- different tiles have different costs
+- you want minimum total cost
+
+### 3) A* (Priority Queue + Heuristic) for Faster Search
+
+Use A* when:
+
+- you want optimal paths like Dijkstra
+- but faster in practice by guiding search toward the goal
+
+The heuristic is “how far do I think I am from the goal?”
+
+<Callout variant="note" title="Heuristic must be safe to keep optimality">
+  If you want A* to guarantee the optimal path, the heuristic must not overestimate the remaining cost (admissible). Manhattan distance is a common heuristic on 4-direction grids.
+</Callout>
+
+## Real Production Concerns In Games
+
+### Navigation representation
+
+Not every game uses a simple grid:
+
+- grids: easy, great for tile games
+- navmeshes: better for 3D worlds and smooth movement
+- waypoint graphs: common for pre-authored levels
+
+All of them still become “graphs” for the algorithm.
+
+### Performance
+
+In real games you care about:
+
+- how often pathfinding runs (every frame vs occasionally)
+- how big the search space is
+- whether you can cache paths or reuse partial paths
+
+### Dynamic obstacles
+
+If the world changes (doors close, units move), you may need:
+
+- replanning
+- local avoidance
+- hierarchical pathfinding (search coarse, then refine)
+
+## Common Mistakes
+
+- Using BFS on weighted costs (gives wrong answers).
+- Choosing a heuristic that overestimates (A* may return non-optimal paths).
+- Forgetting that “grid neighbors” rules affect feel (4-way vs 8-way movement changes game behavior).
+
+## Key Takeaway
+
+Pathfinding is graph search made tangible. Learn the decision rule:
+
+- BFS when all steps cost the same
+- Dijkstra when costs vary
+- A* when you want Dijkstra-quality results faster via a heuristic
+
+This lesson connects several ideas at once:
+
+- graphs as world representation
+- traversal as exploration
+- heuristics as informed guessing
+- optimization as route quality
+
+## Product and design insight
+
+In games, the best path is not always the mathematically shortest one. Sometimes developers care about movement that feels believable, safe, or dramatic.
+
+That is a helpful reminder that real-world algorithms often serve experience goals, not just raw correctness.
+
+## What users can learn from this topic
+
+Pathfinding is a strong lesson because it combines theory and visible behavior. Learners can watch a route emerge and connect that behavior back to data structures, graph traversal, and heuristics.
+
+That is exactly the kind of bridge that helps people remember the topic later.
+
+## A deeper lesson inside pathfinding
+
+Pathfinding teaches something bigger than movement. It shows how representation changes solvability:
+
+- turn space into nodes
+- turn movement into edges
+- turn guessing into heuristics
+
+That is a powerful algorithmic habit far beyond games.

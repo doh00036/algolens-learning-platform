@@ -1,0 +1,92 @@
+---
+slug: dijkstra-shortest-path
+title: Dijkstra Shortest Path
+summary: Learn the classic weighted shortest-path algorithm used in routing, navigation, and game maps.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Dijkstra solves weighted shortest path problems where every edge does not cost the same.
+learningGoals:
+  - Understand why BFS breaks on weighted graphs.
+  - Learn the role of the priority queue.
+  - Recognize Dijkstra as the foundation behind many routing systems.
+beginnerFocus: "Start with the rule that the next node chosen is the cheapest known so far."
+intermediateFocus: "Then connect that rule to graphs, edge weights, and route cost updates."
+visual:
+  - Start at the source node with cost zero.
+  - Always expand the currently cheapest known node.
+  - Update neighbors when a cheaper route appears.
+useCase: Weighted movement, travel cost, and route planning all need Dijkstra-style thinking.
+realWorldExamples:
+  - A game map can assign different movement costs to roads, swamps, and water.
+  - A logistics system can compute cheapest delivery routes across hubs.
+  - A network tool can find the lowest-latency route between devices.
+whenToUse:
+  - Use Dijkstra when edge weights are non-negative.
+  - Use it when shortest path means least total cost, not fewest steps.
+  - Use it when the graph is too weighted for BFS.
+pitfalls:
+  - Negative weights break the algorithm.
+  - Forgetting to relax edges means you miss better routes.
+  - Using a plain queue instead of a priority queue loses the core guarantee.
+performanceNotes:
+  - The priority queue drives the algorithm.
+  - Complexity depends on graph representation and heap implementation.
+realWorldCases:
+  - title: Terrain cost
+    description: A strategy game makes swamp tiles slower than roads.
+    whyItFits: The path with fewer steps may still be more expensive.
+  - title: Network routing
+    description: A graph of servers and links chooses the least costly route.
+    whyItFits: Dijkstra is about minimum accumulated weight.
+  - title: Map service
+    description: A routing engine considers distance as edge weight.
+    whyItFits: The algorithm optimizes total cost, not hop count.
+codeExamples:
+  - title: "Relaxing edges"
+    level: Intermediate
+    scenario: Distances improve as the algorithm discovers cheaper routes.
+    code: |-
+      const dist = new Map<string, number>([
+        ["A", 0],
+        ["B", Infinity],
+        ["C", Infinity]
+      ]);
+
+      function relax(node: string, neighbor: string, cost: number) {
+        const next = (dist.get(node) ?? Infinity) + cost;
+        if (next < (dist.get(neighbor) ?? Infinity)) dist.set(neighbor, next);
+      }
+    explanation:
+      - Relaxation is the step that improves a neighbor’s known distance.
+      - Dijkstra repeats relaxation in cheapest-first order.
+      - This is the reason the algorithm eventually converges on best costs.
+code: |-
+  const dist = new Map<string, number>([
+    ["A", 0],
+    ["B", Infinity],
+    ["C", Infinity]
+  ]);
+
+  function relax(node: string, neighbor: string, cost: number) {
+    const next = (dist.get(node) ?? Infinity) + cost;
+    if (next < (dist.get(neighbor) ?? Infinity)) dist.set(neighbor, next);
+  }
+
+practice: Explain why Dijkstra is a better fit than BFS when road costs are different.
+takeaway: Dijkstra finds the least expensive route when weights matter and all weights are non-negative.
+order: 15
+---
+
+Dijkstra is the shortest-path algorithm you want when a path can cost different amounts to traverse. It keeps improving known distances until the cheapest routes settle.
+
+## Mental Model
+
+The algorithm always expands the node with the lowest known total cost so far. That is why a priority queue is essential.
+
+<Callout variant="warning" title="BFS is not enough here">
+  BFS only finds the fewest edges, not the least total cost. Once your edges have weights, hop count and route cost are no longer the same thing.
+</Callout>
+
+## Key Takeaway
+
+Dijkstra is the backbone of weighted route planning. When your world has roads, terrain costs, or network latencies, this is the shortest-path tool to reach for.

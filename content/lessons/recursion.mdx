@@ -1,0 +1,196 @@
+---
+slug: recursion
+title: Recursion
+summary: Learn how problems can be solved by reducing them into smaller versions of themselves, one step at a time.
+difficulty: Intermediate
+category: DSA Fundamentals
+whyItMatters: Recursion appears in tree traversal, nested parsing, divide-and-conquer algorithms, and many elegant problem-solving patterns.
+learningGoals:
+  - Understand recursion as a smaller-version-of-the-same-problem idea.
+  - Learn to identify a base case and a shrinking step.
+  - See recursion in realistic tasks like tree traversal and nested rendering.
+beginnerFocus: "Start by trusting the recursive pattern on one smaller step instead of trying to mentally simulate every call at once."
+intermediateFocus: "Then compare recursion with iterative alternatives and notice where recursion makes nested structure much clearer."
+visual:
+  - Start with the full problem and peel off one layer.
+  - Keep reducing it until you reach a small case that is easy to answer directly.
+  - Then the answers unwind back up through each earlier call.
+useCase: Rendering nested comments, exploring folder structures, and traversing trees all become easier to express recursively.
+realWorldExamples:
+  - A file explorer can recursively count files inside nested folders.
+  - A comment system can render replies by calling the same component on child replies.
+  - Tree traversal algorithms naturally recurse through left and right branches.
+  - Fractal or nested drawing systems often use recursive rules to repeat patterns.
+realWorldCases:
+  - title: Nested comments
+    description: A UI can render each reply using the same rendering logic used for the parent comment.
+    whyItFits: Each comment subtree behaves like a smaller copy of the larger conversation.
+  - title: File counting
+    description: A file explorer can count files by visiting a folder, then recursively visiting its subfolders.
+    whyItFits: Each subfolder is just a smaller version of the same folder-counting problem.
+  - title: Tree traversal
+    description: Tree nodes often recurse into left and right children using the same logic at each level.
+    whyItFits: The structure of the data itself is recursive.
+  - title: Divide-and-conquer computation
+    description: Some problems become easier when you break them into smaller pieces and solve those pieces similarly.
+    whyItFits: The recursive shape is in the problem-solving process itself.
+whenToUse:
+  - Use recursion when the problem contains smaller versions of itself.
+  - Use it for trees, nested content, divide-and-conquer, and repeated structure.
+  - Use it when the recursive version is clearer than managing the same logic manually.
+pitfalls:
+  - Missing or weak base cases can lead to infinite recursion.
+  - Some recursive solutions are elegant but may use extra stack space.
+  - Beginners often write recursion that does not clearly make progress toward stopping.
+performanceNotes:
+  - Recursion is often great for clarity, but very deep recursion can use significant call stack space.
+  - Some recursive problems are easy to express but may still need optimization if the same work repeats.
+  - The elegance of recursion does not replace the need to think about stopping conditions and scale.
+codeExamples:
+  - title: "Beginner example: countdown"
+    level: Beginner
+    scenario: A simple recursion where each call reduces the number until the base case is reached.
+    code: |-
+      function countDown(value: number): void {
+        if (value === 0) {
+          console.log("done");
+          return;
+        }
+
+        console.log(value);
+        countDown(value - 1);
+      }
+
+      countDown(3);
+    explanation:
+      - The base case is value === 0, which stops the recursion.
+      - Each recursive step makes the problem smaller by subtracting one.
+      - This example is small, but it captures the entire shape of recursive thinking.
+  - title: "Real code example: counting files in nested folders"
+    level: Intermediate
+    scenario: Count all files inside a folder structure where subfolders can contain more subfolders.
+    code: |-
+      type Folder = {
+        files: string[];
+        subfolders: Folder[];
+      };
+
+      function countFiles(folder: Folder): number {
+        let total = folder.files.length;
+
+        for (const subfolder of folder.subfolders) {
+          total += countFiles(subfolder);
+        }
+
+        return total;
+      }
+
+      const workspace: Folder = {
+        files: ["README.md"],
+        subfolders: [
+          { files: ["arrays.mdx", "graphs.mdx"], subfolders: [] },
+          { files: ["logo.svg"], subfolders: [{ files: ["icon.svg"], subfolders: [] }] }
+        ]
+      };
+
+      console.log(countFiles(workspace));
+    explanation:
+      - Each folder solves the same problem for itself, then delegates smaller versions to its subfolders.
+      - The recursive call handles nested depth without needing separate logic for each level.
+      - "This is a realistic reason recursion is useful: the structure itself is nested."
+code: |-
+  function countDown(value: number): void {
+    if (value === 0) {
+      console.log("done");
+      return;
+    }
+
+    console.log(value);
+    countDown(value - 1);
+  }
+
+  countDown(3);
+practice: Explain the base case and recursive step for counting total files in nested folders.
+takeaway: Recursion works when a problem can be reduced to a smaller version of itself plus a clear stopping point.
+order: 9
+---
+
+Recursion can feel intimidating because a function appears to call itself. A clearer mental model is:
+
+> “This function solves the problem by asking a smaller version of itself to solve a smaller problem.”
+
+Recursion becomes safe and predictable when two things are true:
+
+1. There is a **base case** that stops.
+2. Each recursive step makes the problem **smaller**.
+
+## The Mental Model (Call Stack)
+
+Every recursive call adds a frame to the call stack:
+
+- inputs for that call
+- local variables
+- where to return afterward
+
+When the base case is reached, returns happen in reverse order (last call returns first). That’s why recursion naturally “unwinds” like a stack.
+
+<ComplexityTable
+  rows={[
+    {
+      operation: "Typical recursion overhead",
+      time: "Depends on work",
+      space: "O(depth)",
+      note: "Depth = how many nested calls happen."
+    }
+  ]}
+/>
+
+## When Recursion Is The Natural Fit
+
+Recursion matches problems with **self-similar structure**:
+
+- trees (visit node, then visit children)
+  - UI menus, DOM, file trees
+- divide-and-conquer (split into halves)
+  - merge sort, quick sort
+- backtracking (choose, explore, undo)
+  - puzzles, DFS search
+
+## A Checklist For Writing Correct Recursion
+
+Ask:
+
+- What is the base case?
+- What exactly becomes smaller each call?
+- Is it possible for input to *never* get smaller (bug => infinite recursion)?
+- What’s the worst-case depth?
+
+<Callout variant="warning" title="Recursion depth can be a production issue">
+  Even correct recursion can crash if input can cause huge depth (stack overflow). If depth is untrusted or worst-case is large, consider converting to an iterative solution with an explicit stack.
+</Callout>
+
+## Converting Recursion To Iteration (A Useful Skill)
+
+Many recursive algorithms are “DFS with an implicit stack.” Converting often means:
+
+- create your own stack structure
+- push the initial state
+- loop: pop, do work, push children/states
+
+This keeps control in your hands and avoids call-stack limits.
+
+## Recursion + Memoization (Bridge To Dynamic Programming)
+
+If recursion repeats the same subproblem many times (like Fibonacci), you can cache results in a map. That is memoization, and it’s the doorway to dynamic programming.
+
+## Key Takeaway
+
+Recursion is not magic. It’s a pattern: define a base case, define a smaller subproblem, and trust the function to solve the smaller version. When depth is risky, switch to an explicit stack.
+
+When recursion feels hard, ask whether the difficulty is coming from:
+
+- the recursive idea itself
+- the data shape
+- or the base case not being clear
+
+That helps you debug the concept, not just the code.

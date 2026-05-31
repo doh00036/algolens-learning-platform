@@ -1,0 +1,231 @@
+---
+slug: queues
+title: Queues
+summary: See why first-in, first-out processing is ideal for task scheduling, support systems, and request pipelines.
+difficulty: Beginner
+category: DSA Fundamentals
+whyItMatters: Queues keep arrival order fair, which matters for jobs, notifications, customer support, and background processing.
+learningGoals:
+  - Understand first-in, first-out processing clearly.
+  - Recognize queue behavior in real systems like jobs, requests, and support tools.
+  - Learn when a plain queue is enough and when a priority queue might be needed later.
+beginnerFocus: "Anchor the idea with a waiting line where the oldest item gets handled first."
+intermediateFocus: "Connect queues to background systems, service fairness, and product decisions about urgency versus order."
+visual:
+  - Imagine people waiting in line at a ticket desk.
+  - New arrivals join the back.
+  - Service always starts at the front, keeping the flow fair and predictable.
+useCase: Message brokers, print jobs, and multiplayer event systems all rely on queue behavior to keep order under control.
+realWorldExamples:
+  - Customer support tools often queue tickets in the order they arrive.
+  - Printers handle print jobs through a queue so documents are processed fairly.
+  - Background email or notification systems often queue messages for delivery.
+  - Multiplayer servers may queue incoming events before processing them in order.
+whenToUse:
+  - Use a queue when work should happen in arrival order.
+  - Use a queue when fairness and predictable flow matter.
+  - Use a queue for jobs, tasks, requests, and staged processing pipelines.
+pitfalls:
+  - Plain queues are not enough when urgency should override order.
+  - Beginners sometimes implement queues with inefficient front removals without thinking about scale.
+  - A queue is not a strong fit if the newest item should be handled first.
+performanceNotes:
+  - Queue operations are conceptually simple because work arrives at one end and leaves from the other.
+  - At scale, the underlying implementation matters because repeated front removals can become a bottleneck in naive structures.
+  - The data-structure concept stays the same even when the implementation becomes more specialized.
+realWorldCases:
+  - title: Support ticket flow
+    description: A support desk may process incoming tickets in the order they are created unless priority rules override it.
+    whyItFits: The queue preserves fairness and makes system behavior predictable.
+  - title: Email job delivery
+    description: A server can queue email tasks and process them one by one in the background.
+    whyItFits: Queueing helps separate user-facing actions from slower backend work.
+  - title: Print job management
+    description: A printer usually handles print jobs in the order they arrive.
+    whyItFits: This is a physical, intuitive example of first-in, first-out behavior.
+codeExamples:
+  - title: "Beginner example: request order"
+    level: Beginner
+    scenario: A tiny system receives requests and processes the oldest one first.
+    code: |-
+      const queue = ["request-1", "request-2"];
+      queue.push("request-3");
+
+      const nextRequest = queue.shift();
+      console.log(nextRequest, queue);
+    explanation:
+      - New items join at the back of the queue.
+      - Processing removes from the front, preserving arrival order.
+      - This small example shows the behavior clearly even if the implementation is simple.
+  - title: "Real code example: support ticket processing"
+    level: Intermediate
+    scenario: A learning platform receives support tickets and processes them in FIFO order during a worker loop.
+    code: |-
+      type Ticket = {
+        id: string;
+        type: "billing" | "bug" | "content";
+      };
+
+      const ticketQueue: Ticket[] = [
+        { id: "t-101", type: "content" },
+        { id: "t-102", type: "bug" }
+      ];
+
+      function enqueueTicket(ticket: Ticket) {
+        ticketQueue.push(ticket);
+      }
+
+      function processNextTicket() {
+        const ticket = ticketQueue.shift();
+        if (!ticket) return "No work available";
+        return `Processing ${ticket.id} (${ticket.type})`;
+      }
+
+      enqueueTicket({ id: "t-103", type: "billing" });
+      console.log(processNextTicket());
+    explanation:
+      - The queue stores incoming work in the order it arrives.
+      - The worker function removes the oldest waiting ticket first.
+      - This mirrors how many real back-office systems stage and process tasks.
+code: |-
+  const queue = ["request-1", "request-2"];
+  queue.push("request-3");
+  const nextRequest = queue.shift();
+
+  console.log(nextRequest, queue);
+practice: Design a support-ticket queue and describe how urgent tickets might require a priority queue instead.
+takeaway: Queues shine when arrival order matters and fairness is part of the product behavior.
+order: 3
+---
+
+A queue adds new items at the back and removes items from the front. That means the oldest waiting item gets handled first.
+
+If a stack is about recent history, a queue is about orderly flow and fairness.
+
+## The Mental Model
+
+Picture a line at a coffee shop:
+
+- New customers join the back.
+- The barista serves from the front.
+- People expect fairness: no one should skip unless there is a clear rule.
+
+That “service discipline” is exactly what queues model in software.
+
+<ComplexityTable
+  rows={[
+    { operation: "Enqueue (push back)", time: "O(1)", space: "O(1)", note: "Add to the back." },
+    { operation: "Dequeue (pop front)", time: "O(1)", space: "O(1)", note: "Remove from the front (with the right implementation)." },
+    { operation: "Peek front", time: "O(1)", space: "O(1)", note: "See next item to process." }
+  ]}
+/>
+
+<Callout variant="warning" title="Implementation detail that matters">
+  In some languages, using an array and removing from the front (`shift`) can be O(n) because everything shifts left. Production queues usually use a deque/ring-buffer or a linked structure to keep dequeue O(1).
+</Callout>
+
+## Where Queues Show Up In Real Systems
+
+### 1) Background Jobs (Email, Video Processing, Billing, Notifications)
+
+When a user clicks “Export PDF” or “Send newsletter,” the system often:
+
+- stores a job in a queue
+- returns immediately (fast UI)
+- workers consume jobs in FIFO order
+
+This is how products stay responsive under load.
+
+### 2) Messaging Systems (Event Streams, Microservices)
+
+Message brokers and event streams rely on queue-like thinking:
+
+- producers append messages
+- consumers process messages in order
+- systems handle retries and backpressure
+
+Even when the underlying system is more complex than a simple queue, FIFO semantics are often the core contract.
+
+### 3) BFS (Graph Search, Shortest Path In Unweighted Graphs)
+
+BFS uses a queue because it explores “by layers”:
+
+- process everything at distance 1
+- then everything at distance 2
+- and so on
+
+The queue is what guarantees that order.
+
+### 4) Rate Limiting And Time Windows
+
+Many rate limiters keep a queue of recent request timestamps. You drop old timestamps from the front and add new ones to the back.
+
+<CodeTabs
+  title="Rate limiter idea (timestamps in a queue)"
+  tabs={[
+    {
+      label: "Python",
+      language: "Python",
+      description: "A simple sliding-window limiter: allow 3 requests per 10 seconds.",
+      code: String.raw`from collections import deque
+import time
+
+class RateLimiter:
+    def __init__(self, limit, window_seconds):
+        self.limit = limit
+        self.window = window_seconds
+        self.q = deque()
+
+    def allow(self):
+        now = time.time()
+        while self.q and now - self.q[0] > self.window:
+            self.q.popleft()
+
+        if len(self.q) >= self.limit:
+            return False
+
+        self.q.append(now)
+        return True`
+    },
+    {
+      label: "C#",
+      language: "C#",
+      description: "Same shape: evict old timestamps, then check length.",
+      code: String.raw`using System;
+using System.Collections.Generic;
+
+class RateLimiter {
+  private readonly int _limit;
+  private readonly TimeSpan _window;
+  private readonly Queue<DateTime> _q = new();
+
+  public RateLimiter(int limit, TimeSpan window) {
+    _limit = limit;
+    _window = window;
+  }
+
+  public bool Allow() {
+    var now = DateTime.UtcNow;
+    while (_q.Count > 0 && (now - _q.Peek()) > _window) _q.Dequeue();
+    if (_q.Count >= _limit) return false;
+    _q.Enqueue(now);
+    return true;
+  }
+}`
+    }
+  ]}
+/>
+
+## When A Plain Queue Is Not Enough
+
+Real products often evolve beyond FIFO:
+
+- **Priority queue:** urgent tickets first, VIP users first, system-critical jobs first
+- **Multiple queues:** separate “email” jobs from “video transcodes” so one doesn’t starve the other
+- **Batching:** process in groups to reduce overhead
+
+These are still “queue problems,” just with more explicit policy.
+
+## Key Takeaway
+
+Queues are the algorithmic shape of “fair flow.” Once you can spot that shape, you can design systems that feel predictable under load: job processing, messaging, BFS, and rate limiting all become easier to reason about.

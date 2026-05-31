@@ -1,0 +1,348 @@
+---
+slug: arrays
+title: Arrays
+summary: Understand how contiguous storage makes arrays fast for indexing and foundational for almost everything else.
+difficulty: Beginner
+category: DSA Fundamentals
+whyItMatters: Arrays power image pixels, playlists, grids, and any place where we need predictable, ordered storage.
+learningGoals:
+  - Understand why arrays are fast for positional access.
+  - Recognize the tradeoff between direct indexing and costly middle updates.
+  - See how arrays appear in real products like charts, playlists, and grids.
+beginnerFocus: "Learn the core promise of arrays first: if you know the position, you can usually reach the value quickly."
+intermediateFocus: "Move beyond indexing and think about update cost, memory layout intuition, and why arrays remain the base layer for many higher-level structures."
+visual:
+  - Picture a row of labeled boxes where each box has a predictable address.
+  - Direct lookup feels instant because the system can compute the location instead of searching box by box.
+  - Insertion in the middle means making room, so later boxes shift to the right.
+useCase: Game boards, chart points, photo pixels, and paginated data often start as arrays because order and fast access matter.
+realWorldExamples:
+  - A photo editor stores pixels in ordered rows and columns, which makes array-style indexing natural.
+  - A music player can keep a playlist as an array because users often care about order and direct access by position.
+  - A seating chart or board game grid is usually modeled with arrays because each slot has a known location.
+  - Analytics dashboards often begin with arrays of points before those points are grouped, sorted, or visualized.
+realWorldCases:
+  - title: Chart data
+    description: Many dashboards start with an ordered array of points, where each point belongs to a time position or numeric slot.
+    whyItFits: Arrays work well because sequence matters and each point can be reached by position during rendering or analysis.
+  - title: Image pixels
+    description: Image rows are often modeled as arrays, and a full image can be treated as nested arrays or a flattened one-dimensional array.
+    whyItFits: Pixel operations often need repeated indexed access, which is where arrays shine.
+  - title: Playlist management
+    description: A playlist usually cares about order, current index, next item, and previous item.
+    whyItFits: Arrays make that kind of positional navigation simple and predictable.
+  - title: Grid-based games
+    description: A chessboard, puzzle grid, or tactical map frequently starts as array-based data.
+    whyItFits: Each cell lives at a known row and column, which maps naturally onto indexed storage.
+whenToUse:
+  - Use arrays when item order matters and you often access data by position.
+  - Use arrays when you need a simple starting structure for lists, grids, or fixed collections.
+  - Use arrays when most operations are reads, appends, or iteration rather than constant middle edits.
+pitfalls:
+  - Beginners often assume insertion anywhere is cheap, but middle inserts can force many items to shift.
+  - Removing from the front repeatedly can be inefficient because later values may slide left.
+  - Arrays are not ideal when your main access pattern is by key rather than by position.
+performanceNotes:
+  - Indexed reads are the main strength of arrays because the location is derived from position.
+  - Appending is often straightforward, but repeated middle insertion can become expensive.
+  - Arrays are usually great when reads dominate and structure changes are limited.
+codeExamples:
+  - title: "Beginner example: reading and inserting"
+    level: Beginner
+    scenario: A simple list of scores where we inspect one value and insert a new score into the sequence.
+    code: |-
+      const scores = [14, 21, 32, 18];
+      const topScore = scores[2];
+
+      scores.splice(1, 0, 19);
+      console.log(topScore, scores);
+    explanation:
+      - The array keeps the values in a known order, so reading index 2 is direct.
+      - The insert uses splice, which is convenient but may shift later elements to make room.
+      - This example is small, but the same shifting cost matters more as arrays grow.
+  - title: "Real code example: chart data for analytics"
+    level: Beginner
+    scenario: A lesson dashboard stores daily study minutes in order so the UI can render a trend line.
+    code: |-
+      type DayPoint = {
+        day: string;
+        minutes: number;
+      };
+
+      const studyTrend: DayPoint[] = [
+        { day: "Mon", minutes: 35 },
+        { day: "Tue", minutes: 42 },
+        { day: "Wed", minutes: 28 },
+        { day: "Thu", minutes: 51 }
+      ];
+
+      const latestPoint = studyTrend[studyTrend.length - 1];
+      const totalMinutes = studyTrend.reduce((sum, point) => sum + point.minutes, 0);
+
+      console.log(latestPoint, totalMinutes);
+    explanation:
+      - The order of points matters because the chart reads them in sequence from left to right.
+      - Using an array makes iteration and reduction natural for totals, averages, and rendering.
+      - This is a real product-style use of arrays because the data is mostly read and appended, not constantly rearranged in the middle.
+  - title: "Intermediate example: two-dimensional board access"
+    level: Intermediate
+    scenario: A grid-based game stores map cells in nested arrays so a system can inspect positions quickly.
+    code: |-
+      const board = [
+        ["grass", "grass", "wall"],
+        ["water", "grass", "grass"],
+        ["spawn", "grass", "goal"]
+      ];
+
+      function canMoveTo(row: number, col: number) {
+        const tile = board[row]?.[col];
+        return tile !== undefined && tile !== "wall" && tile !== "water";
+      }
+
+      console.log(canMoveTo(0, 2));
+      console.log(canMoveTo(2, 1));
+    explanation:
+      - Nested arrays let the code reach a grid position using row and column indexes.
+      - Optional chaining helps avoid crashes when coordinates are outside the board.
+      - This shows how array thinking scales into practical systems like maps and puzzle boards.
+code: |-
+  const scores = [14, 21, 32, 18];
+  const topScore = scores[2];
+
+  scores.splice(1, 0, 19);
+  console.log(topScore, scores);
+practice: Build a tiny seating-chart array and explain which operations feel fast and which ones cause shifting.
+takeaway: Arrays are simple, but their fast indexing and predictable order make them the default starting point for many real systems.
+order: 1
+---
+
+Arrays are one of the most important starting points in algorithms because they make indexed access feel direct and predictable. When you ask for position `2`, the system does not need to search item by item. It can compute where that value lives and jump there.
+
+## The Mental Model
+
+Think of an array as a row of boxes:
+
+- Each box has a fixed position: `0, 1, 2, 3...`
+- If you know the position, you can jump directly to that box
+- If you want to insert a new box in the middle, you usually have to slide boxes to make room
+
+That tradeoff is the whole story:
+
+- Arrays are amazing at **direct positional access**.
+- Arrays are not amazing at **middle inserts/removes** when the collection is large.
+
+<Callout variant="note" title="Arrays vs lists in everyday programming">
+  In many languages, the "array-like" type you use day to day is a dynamic array (for example `ArrayList` in Java, `List<T>` in C#, and Python’s `list`). The core intuition is still the same: index reads feel instant, but middle edits can shift many elements.
+</Callout>
+
+## What Operations Feel Fast?
+
+Arrays are built for these patterns:
+
+- Read by position: `scores[2]`
+- Write by position: `scores[2] = 99`
+- Iterate in order: render a list, compute a sum, build a chart
+- Append to the end (often fast in dynamic arrays)
+
+Arrays feel slower when:
+
+- You insert at the front repeatedly (everything shifts)
+- You remove from the front repeatedly (everything shifts)
+- Your "identity" is a key like `userId` and you constantly search for it (you probably want a hash table)
+
+<ComplexityTable
+  rows={[
+    {
+      operation: "Read by index",
+      time: "O(1)",
+      space: "O(1)",
+      note: "The address is computed from the index."
+    },
+    {
+      operation: "Write by index",
+      time: "O(1)",
+      space: "O(1)",
+      note: "Same reason as index reads."
+    },
+    {
+      operation: "Append (dynamic array)",
+      time: "Amortized O(1)",
+      space: "O(1) extra (amortized)",
+      note: "Occasionally reallocates to grow."
+    },
+    {
+      operation: "Insert/remove in middle",
+      time: "O(n)",
+      space: "O(1)",
+      note: "Shifts elements to keep contiguity."
+    },
+    {
+      operation: "Search for a value",
+      time: "O(n)",
+      space: "O(1)",
+      note: "Unless the array is sorted and you can use binary search."
+    }
+  ]}
+/>
+
+## Where Arrays Show Up In Real Systems
+
+Arrays are the default shape of “ordered things” in software. Here are patterns you’ll see constantly:
+
+### 1) Time Series (Analytics, Dashboards, Monitoring)
+
+Monitoring systems store sequences of points:
+
+- CPU usage each minute
+- daily active users each day
+- server latency per request bucket
+
+Arrays shine because:
+
+- the UI renders points in order
+- you compute aggregates by scanning once
+- you often append new data, not insert into the past
+
+### 2) Media (Pixels, Audio Samples, Frames)
+
+Pixels can be viewed as a 2D array (rows and columns). Audio samples are literally a list of numbers over time. Video is a sequence of frames.
+
+If you’ve ever done:
+
+- “apply filter to all pixels”
+- “normalize audio samples”
+
+...you’ve done “iterate a big array” work.
+
+### 3) Game Development (Grids, Tile Maps, Local Neighborhood Checks)
+
+Grid-based games (puzzle games, roguelikes, tactics games) love arrays because it’s so easy to:
+
+- check neighbors (`up`, `down`, `left`, `right`)
+- clamp coordinates
+- store costs or terrain types
+
+<Callout variant="warning" title="When grids get huge">
+  If your map is massive and mostly empty (like an open-world chunk system), a giant 2D array can waste memory. Many engines switch to chunked storage or a hash map keyed by coordinates for sparse worlds.
+</Callout>
+
+## Common Mistakes (And How To Fix Them)
+
+### Mistake: Treating Arrays Like “Fast Everywhere”
+
+Arrays are not “fast at everything.” They are fast at **index access**. If your feature needs **reordering and insertion all over the place**, you might want:
+
+- a linked list (rare in practice, but sometimes useful)
+- a deque (for fast front + back operations)
+- a tree-based structure (for ordered inserts, range queries, etc.)
+
+### Mistake: Using Arrays For Identity Lookups
+
+If you store users in an array and repeatedly do:
+
+`find user where user.id == X`
+
+...you’re doing O(n) scans. If your access pattern is “look up by key,” a hash table is usually the right next step.
+
+## Interview Patterns Built On Arrays
+
+Even “advanced” problems often start as array patterns:
+
+- Two pointers (move left/right pointers)
+- Sliding window (keep a moving subarray)
+- Prefix sums (precompute cumulative sums for fast range queries)
+- Sorting + scanning
+- Binary search (when sorted)
+
+The reason arrays matter so much is that most problems can be reduced to “how do we traverse and update an ordered sequence efficiently?”
+
+## A Realistic Code Pattern: Sliding Window
+
+This is an extremely common “real code” pattern for analytics and monitoring. Instead of recalculating the sum every time, we update it incrementally.
+
+<CodeTabs
+  title="Sliding window (max sum of k values)"
+  tabs={[
+    {
+      label: "Python",
+      language: "Python",
+      description: "Used in rolling averages, last-N analytics, and time-window features.",
+      code: String.raw`def max_sum_k(nums, k):
+    window = sum(nums[:k])
+    best = window
+
+    for i in range(k, len(nums)):
+        window += nums[i] - nums[i - k]
+        best = max(best, window)
+
+    return best
+
+print(max_sum_k([2, 1, 5, 1, 3, 2], 3))  # 9`
+    },
+    {
+      label: "Java",
+      language: "Java",
+      description: "Same logic: update the window sum instead of recomputing it.",
+      code: String.raw`public static int maxSumK(int[] nums, int k) {
+  int window = 0;
+  for (int i = 0; i < k; i++) window += nums[i];
+
+  int best = window;
+  for (int i = k; i < nums.length; i++) {
+    window += nums[i] - nums[i - k];
+    best = Math.max(best, window);
+  }
+
+  return best;
+}`
+    }
+  ]}
+/>
+
+## Key Takeaway
+
+Arrays are the default because they match how we naturally think about ordered data. Once you deeply understand what arrays are great at (index access, scanning, appending) and what they struggle with (middle edits, identity lookups), you’ll start recognizing when to keep an array and when to upgrade to a different structure.
+
+That speed comes from storing items in order and in a tightly packed structure. The tradeoff is that arrays are less flexible when you want to insert in the middle, because everything after that spot may need to shift.
+
+This is why arrays are great when order matters and lookups by position happen often. They are less comfortable when your data is constantly growing and rearranging in the middle.
+
+## Mental model
+
+The easiest way to think about an array is a row of lockers with numbered doors. If you already know the locker number, opening it is easy. That is why indexing feels fast.
+
+The downside shows up when you need to insert a new locker between two existing ones. Real arrays do not magically stretch in the middle, so items after the insertion point may need to move.
+
+## When arrays are a strong fit
+
+- ordered collections where position matters
+- repeated read access by index
+- data that does not constantly shift in the middle
+- grids, tables, chart points, and fixed-size collections
+
+## Tradeoffs to remember
+
+Arrays are often the simplest place to start, but simplicity does not mean they are perfect for every case.
+
+- reading by index is strong
+- appending is often convenient
+- middle insertion is more expensive
+- removing from the front can also cause shifting work
+
+> A good beginner question is not "Is an array good?" but "What kind of work will this collection do most often?"
+
+## How to study arrays well
+
+If you want to really understand arrays, focus on three operations and compare them mentally:
+
+1. Reading by index
+2. Appending to the end
+3. Inserting or removing in the middle
+
+Those three operations explain most of the array story. Once they feel intuitive, many later data-structure decisions become easier.
+
+## Arrays in bigger systems
+
+Arrays are more than a beginner topic. They are a building block. Many richer structures still depend on array-like storage somewhere underneath, even when the API feels more advanced.
+
+That is why arrays are worth studying carefully. If you understand where they are strong and where they struggle, later data-structure choices stop feeling arbitrary.

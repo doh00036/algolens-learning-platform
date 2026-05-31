@@ -1,0 +1,93 @@
+---
+slug: minimax-and-alpha-beta
+title: Minimax and Alpha-Beta Pruning
+summary: Learn how game AI evaluates moves by assuming the opponent also plays well.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Minimax powers classic turn-based game AI, and alpha-beta pruning makes it fast enough to use.
+learningGoals:
+  - Understand max and min turns in a game tree.
+  - Learn how alpha-beta pruning cuts useless branches.
+  - See how game AI can search future moves without brute forcing everything.
+beginnerFocus: "Think of the algorithm as a future-simulation tree."
+intermediateFocus: "Then learn how scores propagate upward and how pruning avoids wasted work."
+visual:
+  - The AI considers a move tree.
+  - Max tries to improve the score, min tries to reduce it.
+  - Pruning removes branches that cannot affect the outcome.
+useCase: Chess-like games, turn-based strategy, and tactical decision making all use minimax-shaped thinking.
+realWorldExamples:
+  - A board game AI can choose the move that leads to the best future score.
+  - A tactical enemy can decide whether to attack, retreat, or block.
+  - A puzzle solver can evaluate future states before committing.
+whenToUse:
+  - Use it in turn-based games with visible future states.
+  - Use it when you can score a game position.
+  - Use pruning when the tree is large and performance matters.
+pitfalls:
+  - Searching too shallow can make the AI feel random.
+  - A weak evaluation function leads to weak decisions.
+  - Without pruning, the tree can explode very quickly.
+performanceNotes:
+  - Alpha-beta pruning can cut a lot of branches in practice.
+  - Good move ordering increases pruning effectiveness.
+realWorldCases:
+  - title: Chess move choice
+    description: An engine scores future board states before picking a move.
+    whyItFits: The game is turn-based and evaluable.
+  - title: Tactics enemy
+    description: An enemy chooses between attack and defense using future score estimates.
+    whyItFits: The decision depends on the opponent’s best response.
+  - title: Puzzle planning
+    description: A solver checks whether a move leads to a favorable end state.
+    whyItFits: Minimax evaluates consequences instead of only the current move.
+codeExamples:
+  - title: "Score propagation"
+    level: Intermediate
+    scenario: A max node chooses the larger child score, while a min node chooses the smaller one.
+    code: |-
+      function maxNode(children: number[]) {
+        return Math.max(...children);
+      }
+
+      function minNode(children: number[]) {
+        return Math.min(...children);
+      }
+
+      console.log(maxNode([3, 7, 2]));
+      console.log(minNode([3, 7, 2]));
+    explanation:
+      - Max nodes assume the player wants the best possible result.
+      - Min nodes assume the opponent also plays optimally.
+      - Scores bubble up from the leaves to the root.
+code: |-
+  function maxNode(children: number[]) {
+    return Math.max(...children);
+  }
+
+  function minNode(children: number[]) {
+    return Math.min(...children);
+  }
+
+  console.log(maxNode([3, 7, 2]));
+  console.log(minNode([3, 7, 2]));
+practice: Explain why minimax needs a scoring function even before it can choose a move.
+takeaway: Minimax evaluates moves by simulating best play from both sides, and pruning keeps it practical.
+order: 16
+---
+
+Minimax is the algorithmic idea behind “if I move here, what can my opponent do next?” It looks ahead, scores future states, and picks the move that leads to the best outcome under optimal play.
+
+## Mental Model
+
+- max nodes represent the AI’s turn
+- min nodes represent the opponent’s turn
+- scores bubble up from leaf positions
+
+<Callout variant="note" title="Alpha-beta pruning">
+  Once a branch cannot beat the best option already found, you can stop exploring it. That is alpha-beta pruning, and it makes minimax much more usable in real games.
+</Callout>
+
+## Key Takeaway
+
+Minimax is one of the cleanest “game AI” algorithms because it models strategy, not just movement. Alpha-beta pruning is the practical boost that makes the tree search much faster.

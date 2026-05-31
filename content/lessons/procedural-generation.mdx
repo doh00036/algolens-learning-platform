@@ -1,0 +1,78 @@
+---
+slug: procedural-generation
+title: Procedural Generation
+summary: Learn how games generate maps, levels, and content from rules plus randomness.
+difficulty: Intermediate
+category: AI and Game Dev
+whyItMatters: Procedural generation helps games create replayable worlds without manually authoring every detail.
+learningGoals:
+  - Understand the role of seeds and rules.
+  - Learn why randomness alone is not enough.
+  - See how algorithms generate maps, dungeons, and loot.
+beginnerFocus: "Think of procedural generation as rules that build content for you."
+intermediateFocus: "Then think about randomness as input to a controlled process, not the whole design."
+visual:
+  - Start with a seed value.
+  - Apply generation rules in steps.
+  - Produce a repeatable world or level.
+useCase: Dungeon generation, terrain generation, and loot tables all use procedural ideas.
+realWorldExamples:
+  - A roguelike can generate a new dungeon every run.
+  - A racing game can create variations of track layouts.
+  - A survival game can generate terrain from a seed.
+whenToUse:
+  - Use it when you want replayability.
+  - Use it when hand-authoring every map would take too long.
+  - Use it when a seed-based world should be reproducible.
+pitfalls:
+  - Pure randomness often creates unusable content.
+  - Too many rules can make generation boring or predictable.
+  - Without a seed, players cannot share the same world.
+performanceNotes:
+  - Procedural generation can be done once at load time or on demand.
+  - Good generation balances variety and control.
+realWorldCases:
+  - title: Dungeon layout
+    description: A game generates rooms, corridors, and treasure placement.
+    whyItFits: The world is built from repeatable algorithmic rules.
+  - title: Terrain map
+    description: A survival game creates a world from a seed.
+    whyItFits: Seeds make the result reproducible across runs.
+  - title: Loot tables
+    description: A game decides item drops with weighted randomness.
+    whyItFits: Rules shape randomness into balanced results.
+codeExamples:
+  - title: "Seeded random generation"
+    level: Intermediate
+    scenario: A level layout is generated from a repeatable seed.
+    code: |-
+      function seeded(seed: number) {
+        let value = seed;
+        return () => {
+          value = (value * 1664525 + 1013904223) % 4294967296;
+          return value / 4294967296;
+        };
+      }
+    explanation:
+      - A seed makes the output repeatable.
+      - The random generator is deterministic.
+      - Repeating the same seed produces the same world.
+code: |-
+  function seeded(seed: number) {
+    let value = seed;
+    return () => {
+      value = (value * 1664525 + 1013904223) % 4294967296;
+      return value / 4294967296;
+    };
+  }
+
+practice: Explain why procedural generation needs both randomness and rules.
+takeaway: Procedural generation is controlled randomness that creates repeatable game content.
+order: 22
+---
+
+Procedural generation is what makes many games feel endless. The trick is not random chaos. The trick is a repeatable system of rules that uses randomness as an ingredient.
+
+## Key Takeaway
+
+If you want replayability, procedural generation is one of the most powerful game algorithms you can learn. The best systems mix seed-based randomness with clear design rules.
